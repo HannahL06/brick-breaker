@@ -1,1 +1,3 @@
 rootProject.name = 'brick-braker'
+include 'train-ai'
+project(':train-ai').projectDir = file('src/train-ai')
