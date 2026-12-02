@@ -2,7 +2,11 @@ package org.example.brickbreaker.model;
 
 import java.util.Random;
 
-/** The rules of the game: lives, score, and what happens on each tick. Has no UI code. */
+/**
+ * The rules of the game: misses, score, and what happens on each tick. Has no UI code. The game
+ * is lost once the ball has got past the paddle a set number of times, which a player sees as
+ * running out of lives.
+ */
 public class Game {
 
     public static final double WIDTH = 600;
@@ -21,10 +25,13 @@ public class Game {
     private final BallSpeed ballSpeed = new BallSpeed();
     /** Picks where the ball starts from. */
     private final Random random;
+    /** How many misses end the game. */
+    private final int missLimit;
     private Paddle paddle;
     private BrickGrid grid;
     private GameState state;
-    private int lives;
+    private int misses;
+    private int paddleHits;
     private int score;
 
     public Game() {
@@ -33,7 +40,13 @@ public class Game {
 
     /** A game whose starting spots come from the given source, so that a seeded game can be repeated. */
     public Game(Random random) {
+        this(random, STARTING_LIVES);
+    }
+
+    /** A game that is lost on the given number of misses. */
+    public Game(Random random, int missLimit) {
         this.random = random;
+        this.missLimit = missLimit;
         restart();
     }
 
@@ -42,11 +55,12 @@ public class Game {
         grid = startingGrid;
     }
 
-    /** Starts over with a full grid, full lives and no score, and launches the ball. */
+    /** Starts over with a full grid, no misses and no score, and launches the ball. */
     public final void restart() {
         paddle = new Paddle(PADDLE_WIDTH, PADDLE_HEIGHT, PADDLE_TOP, WIDTH);
         grid = new BrickGrid(WIDTH);
-        lives = STARTING_LIVES;
+        misses = 0;
+        paddleHits = 0;
         score = 0;
         restBallOnPaddle();
         launch();
@@ -90,6 +104,7 @@ public class Game {
         ball.bounceOffWalls(WIDTH);
         if (paddle.isHitBy(ball)) {
             paddle.deflect(ball);
+            paddleHits++;
         }
         grid.breakBrickHitBy(ball).ifPresent(brick -> {
             brick.deflect(ball);
@@ -99,7 +114,7 @@ public class Game {
         if (grid.isCleared()) {
             state = GameState.WON;
         } else if (ball.getY() - ball.getRadius() > HEIGHT) {
-            loseLife();
+            miss();
         }
     }
 
@@ -107,9 +122,9 @@ public class Game {
         return state == GameState.WON || state == GameState.LOST;
     }
 
-    private void loseLife() {
-        lives--;
-        if (lives == 0) {
+    private void miss() {
+        misses++;
+        if (misses == missLimit) {
             state = GameState.LOST;
         } else {
             restBallOnPaddle();
@@ -141,8 +156,17 @@ public class Game {
         return state;
     }
 
+    /** How many more misses it takes to lose. */
     public int getLives() {
-        return lives;
+        return missLimit - misses;
+    }
+
+    public int getMisses() {
+        return misses;
+    }
+
+    public int getPaddleHits() {
+        return paddleHits;
     }
 
     public int getScore() {

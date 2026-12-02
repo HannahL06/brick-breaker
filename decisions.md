@@ -50,7 +50,7 @@ Decisions made by the AI agent that did not come from the user.
 | 42 | Reward: 1 per brick, -5 per lost life, 10 for winning, adjustable. | A starting point for experiments. | Proposed |
 | 43 | The AI is kept read-only by never handing out the game from the environment; observations are copies. The UI still uses the game directly. | Smallest change that protects the game from the AI. | Made |
 | 44 | Make `src/train-ai` a Gradle subproject that reuses the game's ball, paddle and bricks, with a `train` task (not `run`, which would also start training from the root). | The user asked for the code in a `train-ai` folder, later moved into `src`. | Replaced by 52 |
-| 45 | The training game has its own loop (`TrainingGame`) with a miss count and no lives; the playable game keeps its 3 lives. A test checks both move alike. | Read "this version" as the training version only. | Proposed |
+| 45 | The training game has its own loop (`TrainingGame`) with a miss count and no lives; the playable game keeps its 3 lives. A test checks both move alike. | Read "this version" as the training version only. | Replaced by 54 |
 | 46 | Read "number of brick parts" as the number of bricks broken. | Bricks have no parts. | Proposed |
 | 47 | A training game also ends when all bricks are broken, or after 3,000 frames without a brick. | A paddle that never moves can bounce the ball straight up forever. | Made |
 | 48 | Neuroph 2.98; take only the jar of its `visrec-api` dependency. | That dependency's published POM is broken. | Made |
@@ -59,3 +59,4 @@ Decisions made by the AI agent that did not come from the user.
 | 51 | Save the highest-scoring network and a per-generation CSV to `train-output/`, ignored by Git. | So training results are kept. | Made |
 | 52 | At the user's request, move the training code beside `ai`, `model` and `ui` as package `trainAI` (Java names cannot contain hyphens), with the Neuroph dependency and `train` task in the main build. Replaces decision 44. | One project instead of a separate module. | Made |
 | 53 | A separate `watch` command shows only the best network of the final generation, saved as `final-network.nnet`, in its own window at game speed with a "Play again" button. | The user asked for an option to watch the final generation, without saying how many networks to show. | Proposed |
+| 54 | At the user's request, merge the two game loops: `Game` takes a miss limit (3 lives for play, 5 for training) and counts paddle hits; `TrainingGame` only adds auto-launch, the stall limit, inputs and score. | One copy of the rules. Training has no lives; the playable game keeps them. Replaces decision 45. | Made |
