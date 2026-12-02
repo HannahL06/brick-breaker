@@ -1,0 +1,44 @@
+# decisions.md
+
+Decisions made by the AI agent that did not come from the user.
+
+## 2026-12-02
+
+| # | Decision | Reason | Status |
+|---|----------|--------|--------|
+| 1 | Put `agents.md` and `decisions.md` in the `brick-braker/` folder, not its parent. | It is the Git repository and Gradle project root, so the files can be versioned with the code. | Made |
+| 2 | Treat "Google's brick breaker" as the Google Search game "Block Breaker" (2025), not the 2013 Google Images "Atari Breakout" easter egg. | It is the newer game, and both follow the same Breakout basics. | Made |
+| 3 | Plan on Java with Gradle, targeting JDK 17. | The existing project and CI workflow are already set up this way. | Made |
+| 4 | First-version scope: one ball, 4 rows of one-hit bricks, arrow keys, 3 lives, score, win/lose and restart. No power-ups, tough bricks, extra levels or sound. | My reading of "simplistic". | Replaced by the user's rules in `agents.md` |
+| 5 | Add a "keep it simple, no unrequested features" rule to `agents.md`. | Follows from the request for a simplistic version. | Made |
+| 6 | Build the desktop window with Java Swing. | The user asked for a desktop window; Swing ships with the JDK. | Made |
+| 7 | A hit left of the paddle's center sends the ball left, and right of center sends it right. | The user gave the angle range, not the direction. | Made |
+| 8 | Read "mouse/keypad" as the mouse or the keyboard's left and right arrow keys. | Interpretation of the answer. | Made |
+| 9 | 4 rows of colored bricks. | Matches Google's first level. | Made |
+| 10 | 10 points per brick. | No point value was given. | Made |
+| 11 | After a miss, the ball returns to the paddle and broken bricks stay broken. | Standard Breakout behavior. | Made |
+| 12 | Losing the last life shows "Game over" and a "Play again" button. | Mirrors the win screen. | Made |
+| 13 | Split the code into a `model` package (rules, no UI) and a `ui` package (drawing and input). | Appropriate OOP, and the rules can be tested without a window. | Made |
+| 14 | The only static method is `main`; fixed values are `static final` constants. | Java requires a static `main`. | Made |
+| 15 | Field of 600 x 500, 10 bricks per row, 100-wide paddle, fixed ball speed, about 60 frames per second. | No sizes or speeds were given. | Made |
+| 16 | The mouse moves the paddle on hover; no click is needed. Space is the only launch control. | Simplest controls that match the answers. | Made |
+| 17 | A ball hitting a brick's top or bottom flips vertically; a side hit flips horizontally. At most one brick breaks per frame. | "The ball should bounce" did not say how. | Made |
+| 18 | Add the Gradle `application` plugin and compile for Java 17. | So `gradlew run` starts the game and the build matches CI. | Made |
+| 19 | Add JUnit tests for the game rules. | To check the rules work as described. | Made |
+| 20 | Replace the placeholder README with a description and how to play. | So someone can start the game. | Made |
+| 21 | Interpret "modern eighties look" as synthwave: purple night sky, striped sunset, neon grid, glowing bricks, paddle, ball and text. | The most common modern take on eighties style. | Made |
+| 22 | Brick rows are now pink, orange, yellow and cyan, replacing Google's colors. | To match the neon style. | Made |
+| 23 | Use the built-in monospaced font and draw all effects in code. | No font or image files to download or license. | Made |
+| 24 | After "not so busy": remove the sunset and grid, flat bricks without glow, softer glow elsewhere, plain small text. Replaces the busier parts of decision 21. | Keep the eighties colors and font with less clutter. | Made |
+| 25 | When renaming `BrickWall` to `BrickGrid`, also rename the matching names (`getWall` to `getGrid`, the `wall` fields, comments and a test name). Field walls (`bounceOffWalls`) keep their name. | So the code uses one term for the bricks. | Made |
+| 26 | Ball speed is 5 pixels per frame, plus 0.5 for each brick broken in the last 10 seconds of play, capped at 9. | The user asked for a capped speed-up but gave no numbers. | Made |
+| 27 | The ball slows again as bricks pass out of the 10-second window, and returns to 5 after a lost life or restart. Time waiting to launch is not counted. | So the speed reflects how well the player is doing now. | Made |
+| 28 | The space look is painted in code: nebula, stars, a lit planet, cratered asteroid bricks (copper, sandstone, grey rock, ice by row), a spacecraft paddle and a plasma ball. Replaces decisions 21 to 24. | No image files to download or license. | Made |
+| 29 | Add a comet trail, explosions when bricks break, twinkling stars and thruster flames. These are visual only. | Movement makes the scene feel more real. | Made |
+| 30 | Read "no noise" as no sound. The `Noise` class only generates visual texture. | Most likely meaning for a game. | Proposed |
+| 31 | After "not themed": remove the space artwork and effects, and go back to the first plain bricks (Google's colors), white ball and paddle, and standard button. Replaces decisions 28 and 29 about the space look. | Only the background should be about space. | Made |
+| 32 | Load the background from `src/main/resources/space.jpg`, cropped to fit, with a plain dark color if it is missing. | One picture file, easy to swap. | Made |
+| 33 | Use the Hubble Ultra Deep Field (ESA/Hubble, CC BY 4.0) and show its credit in the bottom corner. | A real scientific image whose license allows reuse with visible credit. | Dropped, never downloaded |
+| 34 | After "revert to the first ui": restore the first plain screen and remove the background image code. Replaces decisions 31 to 33. Later rule changes (brick layout, ball speed) are kept. | Only the UI was to be reverted. | Made |
+| 35 | Keep the brick size and drop the outer columns, giving 8 per row (replaces the 10 per row in decision 15). | Removing columns, not stretching the rest, makes the room the user asked for. | Made |
+| 36 | Each lost life removes 4 random standing bricks, with no points, always leaving at least one. Broken bricks stay broken (decision 11), and the last life ends the game without removing any. A restart brings back the full grid. | "A few bricks missing" gave no number or pattern, and this keeps the player's progress. | Reverted at the user's request |
