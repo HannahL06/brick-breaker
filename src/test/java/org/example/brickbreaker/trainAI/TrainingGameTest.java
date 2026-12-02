@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainai;
+package org.example.brickbreaker.trainAI;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

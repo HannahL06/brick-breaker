@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainai;
+package org.example.brickbreaker.trainAI;
 
 import java.util.Random;
 import org.example.brickbreaker.model.Action;
@@ -115,6 +115,18 @@ public class TrainingGame {
 
     public int getBricksBroken() {
         return bricksBroken;
+    }
+
+    public Ball getBall() {
+        return ball;
+    }
+
+    public Paddle getPaddle() {
+        return paddle;
+    }
+
+    public BrickGrid getGrid() {
+        return grid;
     }
 
     public double getBallX() {

@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainai;
+package org.example.brickbreaker.trainAI;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -9,12 +9,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-/** Runs the training, reporting each generation and saving the best network found. */
+/**
+ * Runs the training, reporting each generation. Saves the best network found, and the best network
+ * of the final generation.
+ */
 public class TrainerApp {
 
     private static final int POPULATION_SIZE = 1_000;
     private static final int GENERATIONS = 30;
-    private static final Path OUTPUT = Path.of("output");
+    private static final Path OUTPUT = Path.of("train-output");
+    /** The best network of the last generation, which WatchApp plays. */
+    static final Path FINAL_NETWORK = OUTPUT.resolve("final-network.nnet");
 
     public static void main(String[] args) throws IOException {
         new TrainerApp().run();
@@ -41,13 +46,21 @@ public class TrainerApp {
                 progress.flush();
                 if (best.score() > bestScore) {
                     bestScore = best.score();
-                    NeuralPlayer champion = new NeuralPlayer();
-                    champion.setWeights(best.genome());
-                    champion.save(networkFile);
+                    save(best.genome(), networkFile);
+                }
+                if (generation == GENERATIONS) {
+                    save(best.genome(), FINAL_NETWORK);
                 }
             }
         }
         System.out.println("Best average score " + Math.round(bestScore) + ". Network saved to "
                 + networkFile.toAbsolutePath());
+        System.out.println("To watch the final generation's best network play: gradlew watch");
+    }
+
+    private void save(Genome genome, Path file) {
+        NeuralPlayer champion = new NeuralPlayer();
+        champion.setWeights(genome);
+        champion.save(file);
     }
 }

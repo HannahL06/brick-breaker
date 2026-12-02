@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainai;
+package org.example.brickbreaker.trainAI;
 
 import java.util.ArrayList;
 import java.util.Comparator;

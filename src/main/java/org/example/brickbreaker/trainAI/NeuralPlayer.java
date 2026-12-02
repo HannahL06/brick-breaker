@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainai;
+package org.example.brickbreaker.trainAI;
 
 import java.nio.file.Path;
 import org.example.brickbreaker.model.Action;
@@ -13,8 +13,18 @@ public class NeuralPlayer {
     /** The move each output stands for, in output order. */
     private static final Action[] MOVES = {Action.LEFT, Action.RIGHT, Action.STAY};
 
-    private final NeuralNetwork<?> network = new MultiLayerPerceptron(
-            TransferFunctionType.TANH, TrainingGame.INPUT_COUNT, HIDDEN_NEURONS, MOVES.length);
+    private final NeuralNetwork<?> network;
+
+    /** A new network with random weights. */
+    public NeuralPlayer() {
+        network = new MultiLayerPerceptron(
+                TransferFunctionType.TANH, TrainingGame.INPUT_COUNT, HIDDEN_NEURONS, MOVES.length);
+    }
+
+    /** A network saved earlier. */
+    public NeuralPlayer(Path file) {
+        network = NeuralNetwork.createFromFile(file.toFile());
+    }
 
     public int weightCount() {
         return network.getWeights().length;
