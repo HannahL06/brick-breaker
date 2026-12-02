@@ -40,7 +40,10 @@ These override the Google reference above.
 - The bricks leave room beside the side walls (the first and last of the original 10 columns are removed).
 - The grid is always a plain rectangle at the start; no bricks are removed after a lost life.
 - The ball moves faster the more bricks are broken over a length of time, up to a cap.
-- Space launches the ball straight up.
+- The ball launches straight up automatically when a game starts. After a lost life, Space launches it.
+- The ball starts from a random spot each time.
+- The paddle cannot be moved until the ball is in play.
+- An AI will be trained to play with neural networks, so game logic stays separate from the UI.
 - Clearing all bricks shows "You win" and a "Play again" button.
 - The UI is a desktop window.
 - The paddle is controlled by mouse or keyboard.
@@ -54,5 +57,6 @@ These override the Google reference above.
 - Build and test: `./gradlew build` (on Windows: `.\gradlew.bat build`).
 - Run the game: `./gradlew run`.
 - Game rules live in `org.example.brickbreaker.model` (no UI code); Swing code lives in `...ui`.
+- AI training goes through `...ai.TrainingEnvironment` (`reset`, `step(Action)`); it needs no window.
 - CI runs on pull requests: a build, plus checkstyle using `.github/workflows/checkstyle.xml`.
 - Pull requests use `.github/pull_request_template.md` (Description, Screenshots).

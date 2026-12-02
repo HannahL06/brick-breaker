@@ -10,13 +10,13 @@ import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
+import org.example.brickbreaker.model.Action;
 import org.example.brickbreaker.model.Game;
 
 /** Turns keyboard and mouse input into game actions and drives the game clock. */
 public class GameController {
 
     private static final int FRAME_MILLIS = 16;
-    private static final double PADDLE_SPEED = 8;
 
     private final Game game;
     private final GamePanel panel;
@@ -38,7 +38,7 @@ public class GameController {
 
     private void update() {
         if (leftHeld != rightHeld) {
-            game.movePaddleBy(leftHeld ? -PADDLE_SPEED : PADDLE_SPEED);
+            game.apply(leftHeld ? Action.LEFT : Action.RIGHT);
         }
         game.tick();
         panel.refresh();
@@ -53,7 +53,7 @@ public class GameController {
             bind(KeyStroke.getKeyStroke(key, 0, false), () -> rightHeld = true);
             bind(KeyStroke.getKeyStroke(key, 0, true), () -> rightHeld = false);
         }
-        bind(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), game::launch);
+        bind(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), () -> game.apply(Action.LAUNCH));
         panel.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent event) {

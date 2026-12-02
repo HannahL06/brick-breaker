@@ -8,8 +8,8 @@ import java.util.Optional;
 /** The bricks that are still standing. */
 public class BrickGrid {
 
-    private static final int ROWS = 4;
-    private static final int COLUMNS = 8;
+    public static final int ROWS = 4;
+    public static final int COLUMNS = 8;
     /** Empty columns left between the bricks and each side wall. */
     private static final int SIDE_COLUMNS = 1;
     private static final double BRICK_HEIGHT = 20;
@@ -26,7 +26,7 @@ public class BrickGrid {
             for (int column = 0; column < COLUMNS; column++) {
                 double x = GAP + (SIDE_COLUMNS + column) * (brickWidth + GAP);
                 double y = TOP_MARGIN + row * (BRICK_HEIGHT + GAP);
-                bricks.add(new Brick(x, y, brickWidth, BRICK_HEIGHT, row));
+                bricks.add(new Brick(x, y, brickWidth, BRICK_HEIGHT, row, column));
             }
         }
     }

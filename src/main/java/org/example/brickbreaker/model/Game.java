@@ -1,20 +1,26 @@
 package org.example.brickbreaker.model;
 
+import java.util.Random;
+
 /** The rules of the game: lives, score, and what happens on each tick. Has no UI code. */
 public class Game {
 
     public static final double WIDTH = 600;
     public static final double HEIGHT = 500;
+    public static final int STARTING_LIVES = 3;
 
-    private static final int STARTING_LIVES = 3;
     private static final int POINTS_PER_BRICK = 10;
     private static final double BALL_RADIUS = 7;
     private static final double PADDLE_WIDTH = 100;
     private static final double PADDLE_HEIGHT = 12;
     private static final double PADDLE_TOP = HEIGHT - 40;
+    /** How far the paddle travels in one frame of a left or right action. */
+    private static final double PADDLE_SPEED = 8;
 
     private final Ball ball = new Ball(BALL_RADIUS);
     private final BallSpeed ballSpeed = new BallSpeed();
+    /** Picks where the ball starts from. */
+    private final Random random;
     private Paddle paddle;
     private BrickGrid grid;
     private GameState state;
@@ -22,21 +28,28 @@ public class Game {
     private int score;
 
     public Game() {
+        this(new Random());
+    }
+
+    /** A game whose starting spots come from the given source, so that a seeded game can be repeated. */
+    public Game(Random random) {
+        this.random = random;
         restart();
     }
 
     public Game(BrickGrid startingGrid) {
-        restart();
+        this();
         grid = startingGrid;
     }
 
-    /** Starts over with a full grid, full lives and no score. */
+    /** Starts over with a full grid, full lives and no score, and launches the ball. */
     public final void restart() {
         paddle = new Paddle(PADDLE_WIDTH, PADDLE_HEIGHT, PADDLE_TOP, WIDTH);
         grid = new BrickGrid(WIDTH);
         lives = STARTING_LIVES;
         score = 0;
         restBallOnPaddle();
+        launch();
     }
 
     /** Sends the resting ball straight up. */
@@ -47,15 +60,23 @@ public class Game {
         }
     }
 
+    /** Moves the paddle to a position, which is only possible while the ball is in play. */
     public void movePaddleTo(double centerX) {
-        if (!isOver()) {
+        if (state == GameState.PLAYING) {
             paddle.moveTo(centerX);
-            followPaddle();
         }
     }
 
-    public void movePaddleBy(double distance) {
-        movePaddleTo(paddle.getCenterX() + distance);
+    /** Carries out one frame's worth of a player's move. Does not advance time. */
+    public void apply(Action action) {
+        switch (action) {
+            case LEFT -> movePaddleTo(paddle.getCenterX() - PADDLE_SPEED);
+            case RIGHT -> movePaddleTo(paddle.getCenterX() + PADDLE_SPEED);
+            case LAUNCH -> launch();
+            default -> {
+                // STAY leaves everything as it is.
+            }
+        }
     }
 
     /** Advances the game by one frame. */
@@ -95,17 +116,13 @@ public class Game {
         }
     }
 
+    /** Puts the paddle, with the ball on it, at a random spot along the bottom. */
     private void restBallOnPaddle() {
         state = GameState.READY;
         ballSpeed.reset();
         ball.setVelocity(0, 0);
-        followPaddle();
-    }
-
-    private void followPaddle() {
-        if (state == GameState.READY) {
-            ball.placeAt(paddle.getCenterX(), paddle.getTop() - ball.getRadius());
-        }
+        paddle.moveTo(PADDLE_WIDTH / 2 + random.nextDouble() * (WIDTH - PADDLE_WIDTH));
+        ball.placeAt(paddle.getCenterX(), paddle.getTop() - ball.getRadius());
     }
 
     public Ball getBall() {

@@ -8,7 +8,7 @@ public class BallSpeed {
 
     private static final double BASE = 5;
     private static final double BOOST_PER_BRICK = 0.5;
-    private static final double MAXIMUM = 9;
+    public static final double MAXIMUM = 9;
     private static final int WINDOW_TICKS = 600;
 
     /** The tick on which each recently broken brick was broken, oldest first. */

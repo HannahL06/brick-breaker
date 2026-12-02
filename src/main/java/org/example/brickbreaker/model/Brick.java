@@ -8,13 +8,15 @@ public class Brick {
     private final double width;
     private final double height;
     private final int row;
+    private final int column;
 
-    public Brick(double x, double y, double width, double height, int row) {
+    public Brick(double x, double y, double width, double height, int row, int column) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.row = row;
+        this.column = column;
     }
 
     public boolean isHitBy(Ball ball) {
@@ -53,5 +55,9 @@ public class Brick {
 
     public int getRow() {
         return row;
+    }
+
+    public int getColumn() {
+        return column;
     }
 }
