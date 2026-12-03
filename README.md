@@ -4,7 +4,7 @@ A simple desktop version of Google's Block Breaker, written in Java with Swing.
 
 ### HW ToDo
 - teach it to AIM
-- Repo on github - readme, with screenshots, video, and clear explanation
+- Repo on github - readme, with screenshots, video, and clear explanation - especially fitness function
 
 #### How to play
 
