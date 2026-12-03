@@ -2,10 +2,12 @@ package org.example.brickbreaker.trainAI;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Random;
 import org.example.brickbreaker.model.Action;
+import org.example.brickbreaker.model.Game;
 import org.junit.jupiter.api.Test;
 
 class TrainingGameTest {
@@ -33,7 +35,7 @@ class TrainingGameTest {
         assertTrue(game.isOver());
         assertTrue(game.getBricksBroken() > 0);
         assertTrue(game.getPaddleHits() > 0);
-        assertEquals(game.getBricksBroken() * 100 + game.getPaddleHits() * 10, game.score());
+        assertEquals(game.getBricksBroken() * 100 + game.getPaddleHits() * 50, game.score());
     }
 
     @Test
@@ -43,6 +45,14 @@ class TrainingGameTest {
             game.step(Action.LEFT);
         }
         assertFalse(game.isOver());
+    }
+
+    @Test
+    void servesAtAnAngleWhileTheRealGameServesStraightUp() {
+        TrainingGame training = new TrainingGame(new Random(1));
+        training.step(Action.STAY);
+        assertNotEquals(0, training.getBall().getVelocityX());
+        assertEquals(0, new Game(new Random(1)).getBall().getVelocityX());
     }
 
     @Test

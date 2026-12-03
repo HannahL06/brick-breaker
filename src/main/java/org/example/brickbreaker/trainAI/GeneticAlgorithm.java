@@ -14,7 +14,7 @@ public class GeneticAlgorithm {
 
     public static final int GAMES_PER_NETWORK = 3;
 
-    private static final int ELITES = 20;
+    private static final int ELITES = 15;
     private static final int TOURNAMENT_SIZE = 5;
     private static final double MUTATION_RATE = 0.1;
     private static final double MUTATION_STRENGTH = 0.5;

@@ -2,6 +2,10 @@
 
 A simple desktop version of Google's Block Breaker, written in Java with Swing.
 
+### HW ToDo
+- teach it to AIM
+- Repo on github - readme, with screenshots, video, and clear explanation
+
 #### How to play
 
 Run with `./gradlew run` (Windows: `.\gradlew.bat run`). Needs JDK 17 or newer.
@@ -44,7 +48,8 @@ To watch the best network of the final generation play, after training has finis
 
 ##### Training version of the game
 
-No lives: the game is over after the ball gets past the paddle 5 times. The ball launches by itself.
+No lives: the game is over after the ball gets past the paddle 5 times. The ball launches by itself, at a
+random angle up to 30 degrees either side of straight up (the game you play launches straight up).
 A game also ends when every brick is broken, or after 3,000 frames without breaking one.
 
 ##### Network
@@ -55,12 +60,12 @@ A game also ends when every brick is broken, or after 3,000 frames without break
 
 ##### Score
 
-Bricks broken x 100 + paddle hits x 10.
+Bricks broken x 100 + paddle hits x 50.
 
 ##### Genetic algorithm
 
-1,000 networks per generation, 30 generations. Each network plays 3 games and is ranked by its average
-score. All networks in a generation get the same 3 games, which change each generation. The best 20 carry over unchanged. The rest are children of
+1,000 networks per generation, 50 generations. Each network plays 3 games and is ranked by its average
+score. All networks in a generation get the same 3 games, which change each generation. The best 15 carry over unchanged. The rest are children of
 tournament winners (5 per tournament), with weights mixed from two parents and about 10% mutated.
 
 ##### Output

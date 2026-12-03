@@ -27,6 +27,8 @@ public class Game {
     private final Random random;
     /** How many misses end the game. */
     private final int missLimit;
+    /** The furthest from straight up, in degrees to either side, that a launch may be aimed. */
+    private final double maximumLaunchTilt;
     private Paddle paddle;
     private BrickGrid grid;
     private GameState state;
@@ -40,13 +42,17 @@ public class Game {
 
     /** A game whose starting spots come from the given source, so that a seeded game can be repeated. */
     public Game(Random random) {
-        this(random, STARTING_LIVES);
+        this(random, STARTING_LIVES, 0);
     }
 
-    /** A game that is lost on the given number of misses. */
-    public Game(Random random, int missLimit) {
+    /**
+     * A game that is lost on the given number of misses, and launches the ball at a random angle up
+     * to the given number of degrees either side of straight up.
+     */
+    public Game(Random random, int missLimit, double maximumLaunchTilt) {
         this.random = random;
         this.missLimit = missLimit;
+        this.maximumLaunchTilt = maximumLaunchTilt;
         restart();
     }
 
@@ -66,10 +72,14 @@ public class Game {
         launch();
     }
 
-    /** Sends the resting ball straight up. */
+    /** Sends the resting ball upward: straight up, unless this game tilts its launches. */
     public void launch() {
         if (state == GameState.READY) {
-            ball.setVelocity(0, -ballSpeed.current());
+            double tilt = maximumLaunchTilt == 0
+                    ? 0
+                    : Math.toRadians((random.nextDouble() * 2 - 1) * maximumLaunchTilt);
+            double speed = ballSpeed.current();
+            ball.setVelocity(speed * Math.sin(tilt), -speed * Math.cos(tilt));
             state = GameState.PLAYING;
         }
     }

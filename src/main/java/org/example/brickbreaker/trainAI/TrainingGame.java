@@ -18,9 +18,11 @@ public class TrainingGame {
 
     public static final int MAXIMUM_MISSES = 5;
     public static final int POINTS_PER_BRICK = 100;
-    public static final int POINTS_PER_PADDLE_HIT = 10;
+    public static final int POINTS_PER_PADDLE_HIT = 50;
     public static final int INPUT_COUNT = 6;
 
+    /** Serves are aimed up to this many degrees either side of straight up. */
+    private static final double MAXIMUM_SERVE_TILT = 30;
     /** The game ends after this many frames in a row without a brick breaking. */
     private static final int MAXIMUM_FRAMES_WITHOUT_BRICK = 3_000;
 
@@ -28,9 +30,9 @@ public class TrainingGame {
     private final int startingBricks;
     private int framesWithoutBrick;
 
-    /** The random source picks where each serve starts from. */
+    /** The random source picks where each serve starts from and the angle it leaves at. */
     public TrainingGame(Random random) {
-        game = new Game(random, MAXIMUM_MISSES);
+        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT);
         startingBricks = game.getGrid().getBricks().size();
     }
 

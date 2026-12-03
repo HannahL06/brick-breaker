@@ -16,7 +16,7 @@ import java.util.Random;
 public class TrainerApp {
 
     private static final int POPULATION_SIZE = 1_000;
-    private static final int GENERATIONS = 30;
+    private static final int GENERATIONS = 50;
     private static final Path OUTPUT = Path.of("train-output");
     /** The best network of the last generation, which WatchApp plays. */
     static final Path FINAL_NETWORK = OUTPUT.resolve("final-network.nnet");
