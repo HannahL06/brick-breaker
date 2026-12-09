@@ -50,7 +50,7 @@ To watch the best network of the final generation play, after training has finis
 
 No lives: the game is over after the ball gets past the paddle 5 times. The ball launches by itself, at a
 random angle up to 30 degrees either side of straight up (the game you play launches straight up).
-A game also ends when every brick is broken, or after 3,000 frames without breaking one.
+A game also ends when every brick is broken, or after 900 frames (15 seconds) without breaking one.
 
 ##### Network
 
@@ -62,7 +62,7 @@ A game also ends when every brick is broken, or after 3,000 frames without break
 
 ##### Score
 
-Bricks broken x 100 + paddle hits x 50.
+Bricks broken x 100 + paddle hits x 20, plus 500 for breaking every brick.
 
 ##### Genetic algorithm
 

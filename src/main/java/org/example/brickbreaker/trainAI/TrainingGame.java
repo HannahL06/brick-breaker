@@ -19,7 +19,9 @@ public class TrainingGame {
 
     public static final int MAXIMUM_MISSES = 5;
     public static final int POINTS_PER_BRICK = 100;
-    public static final int POINTS_PER_PADDLE_HIT = 50;
+    public static final int POINTS_PER_PADDLE_HIT = 20;
+    /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
+    public static final int POINTS_FOR_CLEARING = 500;
     /** Seven values about the ball and paddle, then one value per brick column. */
     public static final int INPUT_COUNT = 7 + BrickGrid.COLUMNS;
     private static final int FIRST_COLUMN_INPUT = 7;
@@ -27,7 +29,7 @@ public class TrainingGame {
     /** Serves are aimed up to this many degrees either side of straight up. */
     private static final double MAXIMUM_SERVE_TILT = 30;
     /** The game ends after this many frames in a row without a brick breaking. */
-    private static final int MAXIMUM_FRAMES_WITHOUT_BRICK = 3_000;
+    private static final int MAXIMUM_FRAMES_WITHOUT_BRICK = 900;
 
     private final Game game;
     private final int startingBricks;
@@ -90,7 +92,8 @@ public class TrainingGame {
     }
 
     public int score() {
-        return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT;
+        int clearingBonus = game.getGrid().isCleared() ? POINTS_FOR_CLEARING : 0;
+        return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT + clearingBonus;
     }
 
     public int getMisses() {

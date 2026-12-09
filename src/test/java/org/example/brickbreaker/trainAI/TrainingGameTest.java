@@ -35,7 +35,8 @@ class TrainingGameTest {
         assertTrue(game.isOver());
         assertTrue(game.getBricksBroken() > 0);
         assertTrue(game.getPaddleHits() > 0);
-        assertEquals(game.getBricksBroken() * 100 + game.getPaddleHits() * 50, game.score());
+        assertEquals(game.getBricksBroken() * TrainingGame.POINTS_PER_BRICK
+                + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT, game.score());
     }
 
     @Test
