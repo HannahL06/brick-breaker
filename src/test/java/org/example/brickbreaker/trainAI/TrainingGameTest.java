@@ -60,11 +60,31 @@ class TrainingGameTest {
     void givesInputsForTheBallPaddleAndEachBrickColumn() {
         double[] inputs = new TrainingGame(new Random(1)).inputs();
         assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
-        assertEquals(15, inputs.length);
+        assertEquals(23, inputs.length);
         assertEquals(0, inputs[6], 1e-12);
-        for (int column = 7; column < inputs.length; column++) {
+        for (int column = 7; column < 15; column++) {
             assertEquals(1.0, inputs[column]);
         }
+    }
+
+    @Test
+    void columnOffsetsShowWhichSideOfTheBallEachColumnIsOn() {
+        TrainingGame game = new TrainingGame(new Random(1));
+        for (int frame = 0; frame < 200 && !game.isOver(); frame++) {
+            game.step(Action.RIGHT);
+            double[] inputs = game.inputs();
+            double previous = -2;
+            for (int column = 0; column < 8; column++) {
+                double offset = inputs[15 + column];
+                assertTrue(offset >= previous, "offsets rise from the leftmost column to the rightmost");
+                previous = offset;
+            }
+        }
+        // Checked against the real position of a column: its first brick's center, in half fields.
+        double[] inputs = game.inputs();
+        var brick = game.getGrid().getBricks().stream().filter(b -> b.getColumn() == 0).findFirst().orElseThrow();
+        double expected = (brick.getX() + brick.getWidth() / 2 - game.getBall().getX()) / 300;
+        assertEquals(Math.max(-1, Math.min(1, expected)), inputs[15], 1e-12);
     }
 
     @Test
@@ -83,7 +103,7 @@ class TrainingGameTest {
         TrainingGame game = new TrainingGame(new Random(1));
         playToEnd(game, Action.STAY);
         double[] inputs = game.inputs();
-        for (int column = 7; column < inputs.length; column++) {
+        for (int column = 7; column < 15; column++) {
             // 0 for an empty column, otherwise a quarter for each row down to the lowest brick left.
             assertEquals(Math.round(inputs[column] * 4) / 4.0, inputs[column]);
         }

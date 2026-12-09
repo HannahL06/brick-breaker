@@ -22,9 +22,10 @@ public class TrainingGame {
     public static final int POINTS_PER_PADDLE_HIT = 20;
     /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
     public static final int POINTS_FOR_CLEARING = 500;
-    /** Seven values about the ball and paddle, then one value per brick column. */
-    public static final int INPUT_COUNT = 7 + BrickGrid.COLUMNS;
+    /** Seven values about the ball and paddle, then two values per brick column. */
+    public static final int INPUT_COUNT = 7 + 2 * BrickGrid.COLUMNS;
     private static final int FIRST_COLUMN_INPUT = 7;
+    private static final int FIRST_OFFSET_INPUT = FIRST_COLUMN_INPUT + BrickGrid.COLUMNS;
 
     /** Serves are aimed up to this many degrees either side of straight up. */
     private static final double MAXIMUM_SERVE_TILT = 30;
@@ -33,12 +34,17 @@ public class TrainingGame {
 
     private final Game game;
     private final int startingBricks;
+    /** The horizontal center of each brick column, which never changes. */
+    private final double[] columnCenters = new double[BrickGrid.COLUMNS];
     private int framesWithoutBrick;
 
     /** The random source picks where each serve starts from and the angle it leaves at. */
     public TrainingGame(Random random) {
         game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT);
         startingBricks = game.getGrid().getBricks().size();
+        for (Brick brick : game.getGrid().getBricks()) {
+            columnCenters[brick.getColumn()] = brick.getX() + brick.getWidth() / 2;
+        }
     }
 
     /** Moves the paddle as asked and advances one frame. A finished game stays as it is. */
@@ -63,8 +69,10 @@ public class TrainingGame {
     /**
      * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, paddle y,
      * ball velocity x, ball velocity y and how far the ball is to the right of the paddle's center
-     * (negative when it is to the left) in paddle widths, never beyond -1 or 1, then for each brick column, left to right, how low its
-     * lowest remaining brick is: 0 for an empty column, up to 1 for a brick in the bottom row.
+     * (negative when it is to the left) in paddle widths, never beyond -1 or 1. Then for each brick
+     * column, left to right, how low its lowest remaining brick is (0 for an empty column, up to 1
+     * for a brick in the bottom row), and then for each column how far its center is to the right of
+     * the ball (negative when it is to the left), in half fields, never beyond -1 or 1.
      */
     public double[] inputs() {
         double[] inputs = new double[INPUT_COUNT];
@@ -78,6 +86,10 @@ public class TrainingGame {
         for (Brick brick : game.getGrid().getBricks()) {
             int slot = FIRST_COLUMN_INPUT + brick.getColumn();
             inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.ROWS);
+        }
+        for (int column = 0; column < BrickGrid.COLUMNS; column++) {
+            double offset = (columnCenters[column] - game.getBall().getX()) / (Game.WIDTH / 2);
+            inputs[FIRST_OFFSET_INPUT + column] = Math.max(-1, Math.min(1, offset));
         }
         return inputs;
     }
