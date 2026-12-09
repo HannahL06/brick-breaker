@@ -72,3 +72,9 @@ Decisions made by the AI agent that did not come from the user.
 | 64 | Train on mirrored games, as the user asked: each network plays 2 starting spots, each normally and mirrored (4 games), ranked by the average. The mirror flips what the network sees and its moves; the real game is unchanged. Mirrored or not is fixed by the code, not chosen at random. Two starting spots instead of three keeps the run about a third longer, not twice. Replaces the 3 games in decision 50. | A network was parking on the left after each hit and dropping balls on the right. The 2 is the agent's number. | Made |
 | 65 | Add the user's screen recording to the README as a plain link to `docs/gameplay.mp4` (copied from their Screen Recordings folder), not an inline player. The file name and the link form are the agent's. | A video file committed to the repo does not play inline on GitHub; a link always works (2.8 MB). | Made |
 | 66 | At the user's request, move the Screenshots section to just under the intro in the README, above "How to play". | Follows the request. | Made |
+
+## 2026-12-09
+
+| # | Decision | Reason | Status |
+|---|----------|--------|--------|
+| 67 | At the user's request, bricks are in random places in AI training: each game puts 32 bricks in different cells of the 8 columns and 8 rows (twice the rows of the normal grid). `watch` shows the same kind of game. The playable game keeps its solid grid. The lowest-brick input is now (row + 1) / 8. | The user asked for this in the AI training without saying how the places are picked. Keeping brick size and columns keeps the network's per-column inputs meaningful. | Proposed |

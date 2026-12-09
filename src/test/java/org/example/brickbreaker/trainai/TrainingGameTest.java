@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.example.brickbreaker.model.Action;
 import org.example.brickbreaker.model.Game;
 import org.junit.jupiter.api.Test;
@@ -75,9 +77,25 @@ class TrainingGameTest {
         assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
         assertEquals(23, inputs.length);
         assertEquals(0, inputs[6], 1e-12);
-        for (int column = 7; column < 15; column++) {
-            assertEquals(1.0, inputs[column]);
-        }
+    }
+
+    @Test
+    void bricksAreInDifferentRandomPlacesEachGame() {
+        Random random = new Random(1);
+        Set<String> first = places(new TrainingGame(random));
+        Set<String> second = places(new TrainingGame(random));
+
+        assertEquals(32, first.size());
+        assertEquals(32, second.size());
+        assertNotEquals(first, second);
+        assertEquals(first, places(new TrainingGame(new Random(1))));
+    }
+
+    /** The row and column of every standing brick. */
+    private Set<String> places(TrainingGame game) {
+        return game.getGrid().getBricks().stream()
+                .map(brick -> brick.getRow() + "," + brick.getColumn())
+                .collect(Collectors.toSet());
     }
 
     @Test
@@ -93,10 +111,9 @@ class TrainingGameTest {
                 previous = offset;
             }
         }
-        // Checked against the real position of a column: its first brick's center, in half fields.
+        // Checked against the real position of a column: its center, in half fields.
         double[] inputs = game.inputs();
-        var brick = game.getGrid().getBricks().stream().filter(b -> b.getColumn() == 0).findFirst().orElseThrow();
-        double expected = (brick.getX() + brick.getWidth() / 2 - game.getBall().getX()) / 300;
+        double expected = (game.getGrid().columnCenter(Game.WIDTH, 0) - game.getBall().getX()) / 300;
         assertEquals(Math.max(-1, Math.min(1, expected)), inputs[15], 1e-12);
     }
 
@@ -117,8 +134,8 @@ class TrainingGameTest {
         playToEnd(game, Action.STAY);
         double[] inputs = game.inputs();
         for (int column = 7; column < 15; column++) {
-            // 0 for an empty column, otherwise a quarter for each row down to the lowest brick left.
-            assertEquals(Math.round(inputs[column] * 4) / 4.0, inputs[column]);
+            // 0 for an empty column, otherwise an eighth for each row down to the lowest brick left.
+            assertEquals(Math.round(inputs[column] * 8) / 8.0, inputs[column]);
         }
         assertTrue(game.getBricksBroken() > 0);
     }

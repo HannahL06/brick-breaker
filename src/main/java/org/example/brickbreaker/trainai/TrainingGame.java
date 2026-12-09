@@ -11,9 +11,10 @@ import org.example.brickbreaker.model.GameState;
 import org.example.brickbreaker.model.Paddle;
 
 /**
- * A {@link Game} set up for training. There are no lives to speak of: the game is over after the
- * ball has got past the paddle a set number of times. The ball is launched automatically, a stalled
- * game is ended, and the score counts broken bricks and paddle hits, less a penalty for misses.
+ * A {@link Game} set up for training. The bricks are in random places in every game. There are no
+ * lives to speak of: the game is over after the ball has got past the paddle a set number of times.
+ * The ball is launched automatically, a stalled game is ended, and the score counts broken bricks and
+ * paddle hits, less a penalty for misses.
  */
 public class TrainingGame {
 
@@ -54,10 +55,10 @@ public class TrainingGame {
      */
     public TrainingGame(Random random, boolean mirrored) {
         this.mirrored = mirrored;
-        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT);
+        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT, true);
         startingBricks = game.getGrid().getBricks().size();
-        for (Brick brick : game.getGrid().getBricks()) {
-            columnCenters[brick.getColumn()] = brick.getX() + brick.getWidth() / 2;
+        for (int column = 0; column < BrickGrid.COLUMNS; column++) {
+            columnCenters[column] = game.getGrid().columnCenter(Game.WIDTH, column);
         }
     }
 
@@ -99,7 +100,7 @@ public class TrainingGame {
         inputs[6] = distanceFromPaddle();
         for (Brick brick : game.getGrid().getBricks()) {
             int slot = FIRST_COLUMN_INPUT + brick.getColumn();
-            inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.ROWS);
+            inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.SCATTER_ROWS);
         }
         for (int column = 0; column < BrickGrid.COLUMNS; column++) {
             double offset = (columnCenters[column] - game.getBall().getX()) / (Game.WIDTH / 2);

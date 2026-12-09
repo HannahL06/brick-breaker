@@ -29,6 +29,8 @@ public class Game {
     private final int missLimit;
     /** The furthest from straight up, in degrees to either side, that a launch may be aimed. */
     private final double maximumLaunchTilt;
+    /** Whether each new game puts the bricks in random places instead of the full grid. */
+    private final boolean scatteredBricks;
     private Paddle paddle;
     private BrickGrid grid;
     private GameState state;
@@ -42,17 +44,19 @@ public class Game {
 
     /** A game whose starting spots come from the given source, so that a seeded game can be repeated. */
     public Game(Random random) {
-        this(random, STARTING_LIVES, 0);
+        this(random, STARTING_LIVES, 0, false);
     }
 
     /**
      * A game that is lost on the given number of misses, and launches the ball at a random angle up
-     * to the given number of degrees either side of straight up.
+     * to the given number of degrees either side of straight up. If the bricks are scattered, every
+     * new game puts them in new random places.
      */
-    public Game(Random random, int missLimit, double maximumLaunchTilt) {
+    public Game(Random random, int missLimit, double maximumLaunchTilt, boolean scatteredBricks) {
         this.random = random;
         this.missLimit = missLimit;
         this.maximumLaunchTilt = maximumLaunchTilt;
+        this.scatteredBricks = scatteredBricks;
         restart();
     }
 
@@ -61,10 +65,10 @@ public class Game {
         grid = startingGrid;
     }
 
-    /** Starts over with a full grid, no misses and no score, and launches the ball. */
+    /** Starts over with all the bricks, no misses and no score, and launches the ball. */
     public final void restart() {
         paddle = new Paddle(PADDLE_WIDTH, PADDLE_HEIGHT, PADDLE_TOP, WIDTH);
-        grid = new BrickGrid(WIDTH);
+        grid = scatteredBricks ? new BrickGrid(WIDTH, random) : new BrickGrid(WIDTH);
         misses = 0;
         paddleHits = 0;
         score = 0;

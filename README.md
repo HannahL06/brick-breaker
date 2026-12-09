@@ -59,7 +59,8 @@ score = 100 x bricks broken
 - **Clearing the board (+500)** makes winning worth more than any amount of safe play.
 - **Misses (-70)** punish letting the ball past the paddle.
 
-Games in training differ slightly from the one you play. There are no lives: a game ends on the 5th miss, when
+Games in training differ from the one you play. The 32 bricks are not a solid block: each game puts them in
+random places across 8 columns and 8 rows, so a network cannot just learn one layout. There are no lives: a game ends on the 5th miss, when
 every brick is broken, or after 900 frames (15 seconds) without breaking a brick, which stops a network from
 bouncing the ball forever. The ball launches by itself at a random angle up to 30 degrees either side of straight up.
 
