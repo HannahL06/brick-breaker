@@ -64,7 +64,7 @@ A game also ends when every brick is broken, or after 900 frames (15 seconds) wi
 
 ##### Score
 
-Bricks broken x 100 + paddle hits x 20, plus 500 for breaking every brick.
+Bricks broken x 100 + paddle hits x 30, plus 500 for breaking every brick, minus 40 for each miss.
 
 ##### Genetic algorithm
 

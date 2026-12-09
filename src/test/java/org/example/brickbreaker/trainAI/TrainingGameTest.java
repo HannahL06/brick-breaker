@@ -36,7 +36,20 @@ class TrainingGameTest {
         assertTrue(game.getBricksBroken() > 0);
         assertTrue(game.getPaddleHits() > 0);
         assertEquals(game.getBricksBroken() * TrainingGame.POINTS_PER_BRICK
-                + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT, game.score());
+                + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT
+                - game.getMisses() * TrainingGame.PENALTY_PER_MISS, game.score());
+    }
+
+    @Test
+    void eachMissCostsPoints() {
+        TrainingGame game = new TrainingGame(new Random(1));
+        while (game.getMisses() < 2) {
+            game.step(Action.LEFT);
+        }
+        int expected = game.getBricksBroken() * TrainingGame.POINTS_PER_BRICK
+                + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT
+                - 2 * TrainingGame.PENALTY_PER_MISS;
+        assertEquals(expected, game.score());
     }
 
     @Test

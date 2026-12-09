@@ -13,13 +13,15 @@ import org.example.brickbreaker.model.Paddle;
 /**
  * A {@link Game} set up for training. There are no lives to speak of: the game is over after the
  * ball has got past the paddle a set number of times. The ball is launched automatically, a stalled
- * game is ended, and the score counts broken bricks and paddle hits.
+ * game is ended, and the score counts broken bricks and paddle hits, less a penalty for misses.
  */
 public class TrainingGame {
 
     public static final int MAXIMUM_MISSES = 5;
     public static final int POINTS_PER_BRICK = 100;
-    public static final int POINTS_PER_PADDLE_HIT = 20;
+    public static final int POINTS_PER_PADDLE_HIT = 30;
+    /** Taken off for each time the ball gets past the paddle. */
+    public static final int PENALTY_PER_MISS = 40;
     /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
     public static final int POINTS_FOR_CLEARING = 500;
     /** Seven values about the ball and paddle, then two values per brick column. */
@@ -105,7 +107,8 @@ public class TrainingGame {
 
     public int score() {
         int clearingBonus = game.getGrid().isCleared() ? POINTS_FOR_CLEARING : 0;
-        return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT + clearingBonus;
+        return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT
+                + clearingBonus - getMisses() * PENALTY_PER_MISS;
     }
 
     public int getMisses() {
