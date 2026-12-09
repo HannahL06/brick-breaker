@@ -43,6 +43,18 @@ class TrainingGameTest {
     }
 
     @Test
+    void clearingBonusShrinksWithExtraPaddleHits() {
+        TrainingGame game = new TrainingGame(new Random(1));
+
+        assertEquals(2000, game.clearingBonus(0));
+        assertEquals(2000, game.clearingBonus(15));
+        assertEquals(1950, game.clearingBonus(16));
+        assertEquals(1250, game.clearingBonus(30));
+        assertEquals(0, game.clearingBonus(55));
+        assertEquals(0, game.clearingBonus(80));
+    }
+
+    @Test
     void eachMissCostsPoints() {
         TrainingGame game = new TrainingGame(new Random(1));
         while (game.getMisses() < 2) {

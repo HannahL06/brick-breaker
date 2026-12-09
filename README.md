@@ -49,14 +49,16 @@ A network's fitness is the score it earns in a game:
 ```
 score = 100 x bricks broken
       +  30 x paddle hits
-      + 500   if every brick is broken
+      + clearing bonus, if every brick is broken
       -  70 x misses
 ```
 
 - **Bricks (+100)** are the goal of the game.
 - **Paddle hits (+30)** reward keeping the ball alive, so networks that return the ball beat networks that
   do nothing, even before any bricks are broken. This gives evolution something to build on early.
-- **Clearing the board (+500)** makes winning worth more than any amount of safe play.
+- **Clearing the board** earns a bonus of 2000, less 50 for every paddle hit after the 15th (never below 0).
+  Each extra hit costs more than the 30 it earns, so networks that aim at bricks beat networks that clear the
+  board slowly.
 - **Misses (-70)** punish letting the ball past the paddle.
 
 Games in training differ from the one you play. The 32 bricks are not a solid block: each game puts them in

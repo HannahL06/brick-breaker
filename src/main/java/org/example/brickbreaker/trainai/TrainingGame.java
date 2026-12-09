@@ -23,8 +23,12 @@ public class TrainingGame {
     public static final int POINTS_PER_PADDLE_HIT = 30;
     /** Taken off for each time the ball gets past the paddle. */
     public static final int PENALTY_PER_MISS = 70;
-    /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
-    public static final int POINTS_FOR_CLEARING = 500;
+    /** For breaking every brick, before anything is taken off for extra paddle hits. */
+    public static final int POINTS_FOR_CLEARING = 2000;
+    /** This many paddle hits take nothing off the clearing bonus. */
+    public static final int FREE_PADDLE_HITS = 15;
+    /** Taken off the clearing bonus for each further hit. More than a hit earns, so extra trips cost. */
+    public static final int BONUS_LOST_PER_EXTRA_HIT = 50;
     /** Seven values about the ball and paddle, then two values per brick column. */
     public static final int INPUT_COUNT = 7 + 2 * BrickGrid.COLUMNS;
     private static final int FIRST_COLUMN_INPUT = 7;
@@ -142,9 +146,15 @@ public class TrainingGame {
     }
 
     public int score() {
-        int clearingBonus = game.getGrid().isCleared() ? POINTS_FOR_CLEARING : 0;
+        int clearingBonus = game.getGrid().isCleared() ? clearingBonus(getPaddleHits()) : 0;
         return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT
                 + clearingBonus - getMisses() * PENALTY_PER_MISS;
+    }
+
+    /** What clearing the bricks is worth after this many paddle hits. Never below zero. */
+    int clearingBonus(int paddleHits) {
+        int extraHits = Math.max(0, paddleHits - FREE_PADDLE_HITS);
+        return Math.max(0, POINTS_FOR_CLEARING - extraHits * BONUS_LOST_PER_EXTRA_HIT);
     }
 
     public int getMisses() {

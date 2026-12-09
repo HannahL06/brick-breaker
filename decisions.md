@@ -78,3 +78,4 @@ Decisions made by the AI agent that did not come from the user.
 | # | Decision | Reason | Status |
 |---|----------|--------|--------|
 | 67 | At the user's request, bricks are in random places in AI training: each game puts 32 bricks in different cells of the 8 columns and 8 rows (twice the rows of the normal grid). `watch` shows the same kind of game. The playable game keeps its solid grid. The lowest-brick input is now (row + 1) / 8. | The user asked for this in the AI training without saying how the places are picked. Keeping brick size and columns keeps the network's per-column inputs meaningful. | Proposed |
+| 68 | At the user's request, the clearing bonus shrinks with paddle hits: 2000, less 50 for each hit after the 15th, never below 0 (was a flat 500). Paddle hits still score 30. The numbers are the agent's. Replaces the 500 in decision 59. | The network kept bouncing the ball in open areas, since every extra hit earned points. | Made |
