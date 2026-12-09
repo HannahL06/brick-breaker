@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainAI;
+package org.example.brickbreaker.trainai;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -121,5 +121,35 @@ class TrainingGameTest {
             assertEquals(Math.round(inputs[column] * 4) / 4.0, inputs[column]);
         }
         assertTrue(game.getBricksBroken() > 0);
+    }
+
+    @Test
+    void aMirroredGameIsTheSameGameSeenInAMirror() {
+        TrainingGame normal = new TrainingGame(new Random(4));
+        TrainingGame mirrored = new TrainingGame(new Random(4), true);
+        Random moves = new Random(9);
+        for (int frame = 0; frame < 3_000 && !normal.isOver(); frame++) {
+            Action action = Action.values()[moves.nextInt(3)];
+            Action seenInMirror = action == Action.LEFT ? Action.RIGHT : action == Action.RIGHT ? Action.LEFT : action;
+            normal.step(action);
+            mirrored.step(seenInMirror);
+            assertEquals(normal.getBall().getX(), mirrored.getBall().getX());
+            assertEquals(normal.getPaddle().getCenterX(), mirrored.getPaddle().getCenterX());
+            double[] a = normal.inputs();
+            double[] b = mirrored.inputs();
+            assertEquals(1 - a[0], b[0], 1e-12);
+            assertEquals(a[1], b[1], 1e-12);
+            assertEquals(1 - a[2], b[2], 1e-12);
+            assertEquals(a[3], b[3], 1e-12);
+            assertEquals(-a[4], b[4], 1e-12);
+            assertEquals(a[5], b[5], 1e-12);
+            assertEquals(-a[6], b[6], 1e-12);
+            for (int column = 0; column < 8; column++) {
+                assertEquals(a[7 + 7 - column], b[7 + column], 1e-12);
+                assertEquals(-a[15 + 7 - column], b[15 + column], 1e-12);
+            }
+        }
+        assertEquals(normal.score(), mirrored.score());
+        assertEquals(normal.isOver(), mirrored.isOver());
     }
 }

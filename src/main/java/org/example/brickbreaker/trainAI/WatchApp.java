@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainAI;
+package org.example.brickbreaker.trainai;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

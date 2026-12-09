@@ -34,7 +34,7 @@ double[] inputs = result.observation().toVector(); // 39 values
 Trains neural networks (built with [Neuroph](https://neuroph.sourceforge.net)) to play Brick Breaker,
 using a genetic algorithm.
 
-The code is in `org.example.brickbreaker.trainAI`. To train:
+The code is in `org.example.brickbreaker.trainai`. To train:
 
 ```
 ./gradlew train        (Windows: .\gradlew.bat train)
@@ -64,12 +64,14 @@ A game also ends when every brick is broken, or after 900 frames (15 seconds) wi
 
 ##### Score
 
-Bricks broken x 100 + paddle hits x 30, plus 500 for breaking every brick, minus 40 for each miss.
+Bricks broken x 100 + paddle hits x 30, plus 500 for breaking every brick, minus 70 for each miss.
 
 ##### Genetic algorithm
 
-1,000 networks per generation, 50 generations. Each network plays 3 games and is ranked by its average
-score. All networks in a generation get the same 3 games, which change each generation. The best 15 carry over unchanged. The rest are children of
+1,000 networks per generation, 50 generations. Each network plays 2 games, each one twice: as it is, and
+mirrored left to right (the network is shown the game flipped, and its moves are flipped back), so favoring one side
+does not pay. It is ranked by its average over those 4 games. All networks in a generation get the same games, which
+change each generation. The best 15 carry over unchanged. The rest are children of
 tournament winners (5 per tournament), with weights mixed from two parents and about 10% mutated.
 
 ##### Output

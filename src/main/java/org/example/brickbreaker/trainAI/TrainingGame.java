@@ -1,4 +1,4 @@
-package org.example.brickbreaker.trainAI;
+package org.example.brickbreaker.trainai;
 
 import java.util.Random;
 import org.example.brickbreaker.model.Action;
@@ -21,7 +21,7 @@ public class TrainingGame {
     public static final int POINTS_PER_BRICK = 100;
     public static final int POINTS_PER_PADDLE_HIT = 30;
     /** Taken off for each time the ball gets past the paddle. */
-    public static final int PENALTY_PER_MISS = 40;
+    public static final int PENALTY_PER_MISS = 70;
     /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
     public static final int POINTS_FOR_CLEARING = 500;
     /** Seven values about the ball and paddle, then two values per brick column. */
@@ -38,10 +38,22 @@ public class TrainingGame {
     private final int startingBricks;
     /** The horizontal center of each brick column, which never changes. */
     private final double[] columnCenters = new double[BrickGrid.COLUMNS];
+    /** Whether the network is shown the game flipped left to right, and its moves flipped back. */
+    private final boolean mirrored;
     private int framesWithoutBrick;
 
     /** The random source picks where each serve starts from and the angle it leaves at. */
     public TrainingGame(Random random) {
+        this(random, false);
+    }
+
+    /**
+     * Like the other constructor. If mirrored, {@link #inputs()} describes the game as seen in a mirror
+     * and {@link #step} takes moves as seen in that mirror, so the same game is played from the other
+     * side: the real game is identical, but left and right are swapped for the network.
+     */
+    public TrainingGame(Random random, boolean mirrored) {
+        this.mirrored = mirrored;
         game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT);
         startingBricks = game.getGrid().getBricks().size();
         for (Brick brick : game.getGrid().getBricks()) {
@@ -55,7 +67,7 @@ public class TrainingGame {
             return;
         }
         int bricksBefore = game.getGrid().getBricks().size();
-        game.apply(action);
+        game.apply(mirrored ? flipped(action) : action);
         game.tick();
         if (game.getState() == GameState.READY) {
             game.launch();
@@ -93,7 +105,30 @@ public class TrainingGame {
             double offset = (columnCenters[column] - game.getBall().getX()) / (Game.WIDTH / 2);
             inputs[FIRST_OFFSET_INPUT + column] = Math.max(-1, Math.min(1, offset));
         }
-        return inputs;
+        return mirrored ? flipped(inputs) : inputs;
+    }
+
+    private Action flipped(Action action) {
+        return switch (action) {
+            case LEFT -> Action.RIGHT;
+            case RIGHT -> Action.LEFT;
+            default -> action;
+        };
+    }
+
+    /** The inputs as they would be in a left-right mirror image of the game. */
+    private double[] flipped(double[] inputs) {
+        double[] mirror = inputs.clone();
+        mirror[0] = 1 - inputs[0];
+        mirror[2] = 1 - inputs[2];
+        mirror[4] = -inputs[4];
+        mirror[6] = -inputs[6];
+        for (int column = 0; column < BrickGrid.COLUMNS; column++) {
+            int opposite = BrickGrid.COLUMNS - 1 - column;
+            mirror[FIRST_COLUMN_INPUT + column] = inputs[FIRST_COLUMN_INPUT + opposite];
+            mirror[FIRST_OFFSET_INPUT + column] = -inputs[FIRST_OFFSET_INPUT + opposite];
+        }
+        return mirror;
     }
 
     /**
