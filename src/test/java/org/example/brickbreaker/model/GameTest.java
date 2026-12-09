@@ -116,7 +116,7 @@ class GameTest {
 
         game.getBall().placeAt(50, Game.HEIGHT + 20);
         game.tick();
-        double resting = game.getPaddle().getCenterX();
+        final double resting = game.getPaddle().getCenterX();
         game.apply(Action.LEFT);
         game.apply(Action.RIGHT);
         game.movePaddleTo(100);
