@@ -82,3 +82,5 @@ Settings are constants at the top of `TrainerApp`, `GeneticAlgorithm`, `NeuralPl
 The best network of the final generation playing, as shown by `watch`:
 
 ![The best network of the final generation playing Brick Breaker](docs/watch-final-generation.png)
+
+A short screen recording of the game: [docs/gameplay.mp4](docs/gameplay.mp4).
