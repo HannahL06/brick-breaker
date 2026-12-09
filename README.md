@@ -3,6 +3,14 @@
 A desktop version of Google's Block Breaker, written in Java with Swing. It also includes a neural network
 that learns to play the game by evolution.
 
+## Screenshots
+
+The best network of the final generation playing, as shown by `watch`:
+
+![The best network of the final generation playing Brick Breaker](docs/watch-final-generation.png)
+
+A short screen recording of the game: [docs/gameplay.mp4](docs/gameplay.mp4).
+
 ## How to play
 
 Run with `./gradlew run` (Windows: `.\gradlew.bat run`). Needs JDK 17 or newer.
@@ -76,11 +84,3 @@ Written to `train-output/` (not committed) and replaced on each run:
 - `progress.csv`: the scores of each generation.
 
 Settings are constants at the top of `TrainerApp`, `GeneticAlgorithm`, `NeuralPlayer` and `TrainingGame`.
-
-## Screenshots
-
-The best network of the final generation playing, as shown by `watch`:
-
-![The best network of the final generation playing Brick Breaker](docs/watch-final-generation.png)
-
-A short screen recording of the game: [docs/gameplay.mp4](docs/gameplay.mp4).
