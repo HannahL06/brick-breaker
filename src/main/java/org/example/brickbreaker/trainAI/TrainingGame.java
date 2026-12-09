@@ -61,7 +61,7 @@ public class TrainingGame {
     /**
      * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, paddle y,
      * ball velocity x, ball velocity y and how far the ball is to the right of the paddle's center
-     * (negative when it is to the left), then for each brick column, left to right, how low its
+     * (negative when it is to the left) in paddle widths, never beyond -1 or 1, then for each brick column, left to right, how low its
      * lowest remaining brick is: 0 for an empty column, up to 1 for a brick in the bottom row.
      */
     public double[] inputs() {
@@ -72,12 +72,21 @@ public class TrainingGame {
         inputs[3] = game.getPaddle().getTop() / Game.HEIGHT;
         inputs[4] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
         inputs[5] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
-        inputs[6] = (game.getBall().getX() - game.getPaddle().getCenterX()) / Game.WIDTH;
+        inputs[6] = distanceFromPaddle();
         for (Brick brick : game.getGrid().getBricks()) {
             int slot = FIRST_COLUMN_INPUT + brick.getColumn();
             inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.ROWS);
         }
         return inputs;
+    }
+
+    /**
+     * The ball's horizontal distance from the paddle's center, in paddle widths. Measured against the
+     * paddle rather than the field, so that a miss by a few pixels is a clear signal.
+     */
+    private double distanceFromPaddle() {
+        double distance = game.getBall().getX() - game.getPaddle().getCenterX();
+        return Math.max(-1, Math.min(1, distance / game.getPaddle().getWidth()));
     }
 
     public int score() {

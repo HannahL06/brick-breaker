@@ -54,8 +54,8 @@ A game also ends when every brick is broken, or after 3,000 frames without break
 
 ##### Network
 
-- 15 inputs: ball x, ball y, paddle x, paddle y, ball vx, ball vy, ball x minus paddle x (negative when
-  the ball is left of the paddle), then for each of the 8 brick columns
+- 15 inputs: ball x, ball y, paddle x, paddle y, ball vx, ball vy, ball x minus paddle x, in paddle widths
+  and never beyond -1 or 1 (negative when the ball is left of the paddle), then for each of the 8 brick columns
   how low its lowest remaining brick is (0 if the column is empty, 1 if its bottom row is still there).
 - 8 hidden neurons.
 - 3 outputs: left, right, stay. The strongest one is the move.

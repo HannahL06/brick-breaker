@@ -60,9 +60,20 @@ class TrainingGameTest {
         double[] inputs = new TrainingGame(new Random(1)).inputs();
         assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
         assertEquals(15, inputs.length);
-        assertEquals(inputs[0] - inputs[2], inputs[6], 1e-12);
+        assertEquals(0, inputs[6], 1e-12);
         for (int column = 7; column < inputs.length; column++) {
             assertEquals(1.0, inputs[column]);
+        }
+    }
+
+    @Test
+    void distanceInputIsInPaddleWidthsAndStopsAtOne() {
+        TrainingGame game = new TrainingGame(new Random(1));
+        for (int frame = 0; frame < 3_000 && !game.isOver(); frame++) {
+            game.step(Action.LEFT);
+            double distance = game.getBall().getX() - game.getPaddle().getCenterX();
+            double expected = Math.max(-1, Math.min(1, distance / game.getPaddle().getWidth()));
+            assertEquals(expected, game.inputs()[6], 1e-12);
         }
     }
 
