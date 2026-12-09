@@ -50,3 +50,5 @@ out/
 build/
 .DS_STORE
 **/apikey.properties
+
+train-output/

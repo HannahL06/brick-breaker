@@ -1,11 +1,86 @@
-### Project Name
+# Brick Breaker
 
-Add a description
+A desktop version of Google's Block Breaker, written in Java with Swing. It also includes a neural network
+that learns to play the game by evolution.
 
-### Screenshots
+## Screenshots
 
-Put screenshots here
+The best network of the final generation playing, as shown by `watch`:
 
-#### Links
+![The best network of the final generation playing Brick Breaker](docs/watch-final-generation.png)
 
-- [name](http://url)
+A short screen recording of the game: [docs/gameplay.mp4](docs/gameplay.mp4).
+
+## How to play
+
+Run with `./gradlew run` (Windows: `.\gradlew.bat run`). Needs JDK 17 or newer.
+
+- Move the paddle with the mouse or the left and right arrow keys.
+- The ball launches by itself when a game starts. After a lost life, press Space.
+- Break every brick to win. You have 3 lives.
+- The ball speeds up the more bricks you break within 10 seconds, up to a limit.
+
+## Training a neural network
+
+A population of small neural networks learns to play by a genetic algorithm: the networks that score best
+are kept and bred, and the rest are replaced by their children, generation after generation. The networks are
+built with [Neuroph](https://neuroph.sourceforge.net). The code is in `org.example.brickbreaker.trainai`.
+
+```
+./gradlew train        (Windows: .\gradlew.bat train)
+./gradlew watch        (Windows: .\gradlew.bat watch)
+```
+
+`train` runs the evolution. `watch`, once training has finished, shows the best network of the final generation
+playing.
+
+### The network
+
+- **Inputs (23):** the ball's position and speed, the paddle's position, how far the ball is to the left or
+  right of the paddle, how low the lowest remaining brick is in each of the 8 columns, and where each column
+  is relative to the ball. The network is never told which brick to aim for.
+- **Hidden layer:** 8 neurons.
+- **Outputs (3):** left, right, stay. The strongest output is the move made on that frame.
+
+### The fitness function
+
+A network's fitness is the score it earns in a game:
+
+```
+score = 100 x bricks broken
+      +  30 x paddle hits
+      + 500   if every brick is broken
+      -  70 x misses
+```
+
+- **Bricks (+100)** are the goal of the game.
+- **Paddle hits (+30)** reward keeping the ball alive, so networks that return the ball beat networks that
+  do nothing, even before any bricks are broken. This gives evolution something to build on early.
+- **Clearing the board (+500)** makes winning worth more than any amount of safe play.
+- **Misses (-70)** punish letting the ball past the paddle.
+
+Games in training differ slightly from the one you play. There are no lives: a game ends on the 5th miss, when
+every brick is broken, or after 900 frames (15 seconds) without breaking a brick, which stops a network from
+bouncing the ball forever. The ball launches by itself at a random angle up to 30 degrees either side of straight up.
+
+To keep the score a fair measure of skill, each network plays 2 games, each one twice: as it is, and mirrored
+left to right (the network sees the game flipped, and its moves are flipped back). Favoring one side does not
+pay. A network's fitness is its average score over these 4 games. Every network in a generation plays the same
+games, and the games change each generation.
+
+### The genetic algorithm
+
+- 1,000 networks per generation, for 50 generations.
+- The best 15 carry over unchanged.
+- The rest are children of tournament winners (the best of 5 random networks), with weights mixed from two
+  parents and about 10% of them mutated.
+
+### Output
+
+Written to `train-output/` (not committed) and replaced on each run:
+
+- `best-network.nnet`: the network with the highest average score. Load it with `NeuralNetwork.createFromFile`.
+- `final-network.nnet`: the best network of the final generation, which `watch` plays.
+- `progress.csv`: the scores of each generation.
+
+Settings are constants at the top of `TrainerApp`, `GeneticAlgorithm`, `NeuralPlayer` and `TrainingGame`.

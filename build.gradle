@@ -1,18 +1,59 @@
 plugins {
     id 'java'
+    id 'application'
 }
 
 group = 'org.example'
 version = '1.0-SNAPSHOT'
 
 repositories {
+    // Neuroph needs visrec-api 1.0.0, whose published POM wrongly calls itself 1.0.0-SNAPSHOT.
+    // Take only its jar; it has no dependencies of its own.
+    exclusiveContent {
+        forRepository {
+            mavenCentral {
+                name = 'visrecJarOnly'
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'javax.visrec' }
+    }
     mavenCentral()
 }
 
 dependencies {
+    implementation 'com.github.neuroph:neuroph-core:2.98'
     testImplementation platform('org.junit:junit-bom:6.0.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+application {
+    mainClass = 'org.example.brickbreaker.BrickBreakerApp'
+}
+
+// Separate from "run", which starts the game.
+tasks.register('train', JavaExec) {
+    group = 'application'
+    description = 'Trains neural networks to play, using a genetic algorithm.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.brickbreaker.trainai.TrainerApp'
+    workingDir = projectDir
+    // Neuroph's jar has its own logback.xml, so ours is named apart and chosen here.
+    systemProperty 'logback.configurationFile', 'train-ai-logback.xml'
+}
+
+tasks.register('watch', JavaExec) {
+    group = 'application'
+    description = 'Shows the best network of the final training generation playing.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.brickbreaker.trainai.WatchApp'
+    workingDir = projectDir
+    systemProperty 'logback.configurationFile', 'train-ai-logback.xml'
 }
 
 test {
