@@ -56,7 +56,25 @@ class TrainingGameTest {
     }
 
     @Test
-    void givesSixInputs() {
-        assertEquals(6, new TrainingGame(new Random(1)).inputs().length);
+    void givesInputsForTheBallPaddleAndEachBrickColumn() {
+        double[] inputs = new TrainingGame(new Random(1)).inputs();
+        assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
+        assertEquals(15, inputs.length);
+        assertEquals(inputs[0] - inputs[2], inputs[6], 1e-12);
+        for (int column = 7; column < inputs.length; column++) {
+            assertEquals(1.0, inputs[column]);
+        }
+    }
+
+    @Test
+    void columnInputsShowWhereTheLowestBrickIs() {
+        TrainingGame game = new TrainingGame(new Random(1));
+        playToEnd(game, Action.STAY);
+        double[] inputs = game.inputs();
+        for (int column = 7; column < inputs.length; column++) {
+            // 0 for an empty column, otherwise a quarter for each row down to the lowest brick left.
+            assertEquals(Math.round(inputs[column] * 4) / 4.0, inputs[column]);
+        }
+        assertTrue(game.getBricksBroken() > 0);
     }
 }

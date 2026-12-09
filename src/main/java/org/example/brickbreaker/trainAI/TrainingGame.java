@@ -4,6 +4,7 @@ import java.util.Random;
 import org.example.brickbreaker.model.Action;
 import org.example.brickbreaker.model.Ball;
 import org.example.brickbreaker.model.BallSpeed;
+import org.example.brickbreaker.model.Brick;
 import org.example.brickbreaker.model.BrickGrid;
 import org.example.brickbreaker.model.Game;
 import org.example.brickbreaker.model.GameState;
@@ -19,7 +20,9 @@ public class TrainingGame {
     public static final int MAXIMUM_MISSES = 5;
     public static final int POINTS_PER_BRICK = 100;
     public static final int POINTS_PER_PADDLE_HIT = 50;
-    public static final int INPUT_COUNT = 6;
+    /** Seven values about the ball and paddle, then one value per brick column. */
+    public static final int INPUT_COUNT = 7 + BrickGrid.COLUMNS;
+    private static final int FIRST_COLUMN_INPUT = 7;
 
     /** Serves are aimed up to this many degrees either side of straight up. */
     private static final double MAXIMUM_SERVE_TILT = 30;
@@ -57,17 +60,24 @@ public class TrainingGame {
 
     /**
      * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, paddle y,
-     * ball velocity x and ball velocity y.
+     * ball velocity x, ball velocity y and how far the ball is to the right of the paddle's center
+     * (negative when it is to the left), then for each brick column, left to right, how low its
+     * lowest remaining brick is: 0 for an empty column, up to 1 for a brick in the bottom row.
      */
     public double[] inputs() {
-        return new double[] {
-            game.getBall().getX() / Game.WIDTH,
-            game.getBall().getY() / Game.HEIGHT,
-            game.getPaddle().getCenterX() / Game.WIDTH,
-            game.getPaddle().getTop() / Game.HEIGHT,
-            game.getBall().getVelocityX() / BallSpeed.MAXIMUM,
-            game.getBall().getVelocityY() / BallSpeed.MAXIMUM
-        };
+        double[] inputs = new double[INPUT_COUNT];
+        inputs[0] = game.getBall().getX() / Game.WIDTH;
+        inputs[1] = game.getBall().getY() / Game.HEIGHT;
+        inputs[2] = game.getPaddle().getCenterX() / Game.WIDTH;
+        inputs[3] = game.getPaddle().getTop() / Game.HEIGHT;
+        inputs[4] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
+        inputs[5] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
+        inputs[6] = (game.getBall().getX() - game.getPaddle().getCenterX()) / Game.WIDTH;
+        for (Brick brick : game.getGrid().getBricks()) {
+            int slot = FIRST_COLUMN_INPUT + brick.getColumn();
+            inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.ROWS);
+        }
+        return inputs;
     }
 
     public int score() {

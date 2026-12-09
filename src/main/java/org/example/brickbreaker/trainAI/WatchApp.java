@@ -21,7 +21,14 @@ public class WatchApp {
             System.out.println("No network to watch yet. Run the training to the end first (gradlew train).");
             return;
         }
-        WatchPanel panel = new WatchPanel(new NeuralPlayer(file));
+        NeuralPlayer player;
+        try {
+            player = new NeuralPlayer(file);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
+        WatchPanel panel = new WatchPanel(player);
         JFrame frame = new JFrame("Brick Breaker - final generation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(panel);

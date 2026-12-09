@@ -24,6 +24,11 @@ public class NeuralPlayer {
     /** A network saved earlier. */
     public NeuralPlayer(Path file) {
         network = NeuralNetwork.createFromFile(file.toFile());
+        if (network.getInputsCount() != TrainingGame.INPUT_COUNT) {
+            throw new IllegalArgumentException("This network was saved with " + network.getInputsCount()
+                    + " inputs, but the game now gives " + TrainingGame.INPUT_COUNT
+                    + ". Train again to make a new one.");
+        }
     }
 
     public int weightCount() {
