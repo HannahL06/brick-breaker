@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class TrainingEnvironmentTest {
 
     @Test
-    void observationHasAFixedSizeAndCannotBeChanged() {
+    void observationHasFixedSizeAndCannotBeChanged() {
         Observation observation = new TrainingEnvironment().reset();
 
         assertEquals(32, observation.bricks().size());
@@ -33,7 +33,7 @@ class TrainingEnvironmentTest {
     }
 
     @Test
-    void aWholeGameCanBePlayedAndItsRewardAddsUp() {
+    void wholeGameCanBePlayedAndItsRewardAddsUp() {
         TrainingEnvironment environment = new TrainingEnvironment(new Random(2), new RewardPolicy());
         StepResult result = new StepResult(environment.observe(), 0, false);
         double total = 0;

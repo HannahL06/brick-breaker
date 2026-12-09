@@ -53,7 +53,7 @@ class TrainingGameTest {
     }
 
     @Test
-    void keepsPlayingAfterAThirdMiss() {
+    void keepsPlayingAfterThirdMiss() {
         TrainingGame game = new TrainingGame(new Random(1));
         while (game.getMisses() < 3) {
             game.step(Action.LEFT);
@@ -124,7 +124,7 @@ class TrainingGameTest {
     }
 
     @Test
-    void aMirroredGameIsTheSameGameSeenInAMirror() {
+    void mirroredGameIsTheSameGameSeenInMirror() {
         TrainingGame normal = new TrainingGame(new Random(4));
         TrainingGame mirrored = new TrainingGame(new Random(4), true);
         Random moves = new Random(9);

@@ -41,7 +41,7 @@ public class TrainingEnvironment {
         if (game.isOver()) {
             return new StepResult(observe(), 0, true);
         }
-        int bricksBefore = game.getGrid().getBricks().size();
+        final int bricksBefore = game.getGrid().getBricks().size();
         int livesBefore = game.getLives();
         game.apply(action);
         game.tick();

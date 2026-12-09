@@ -43,7 +43,7 @@ class GameTest {
     }
 
     @Test
-    void breakingABrickScoresAndBouncesTheBall() {
+    void breakingBrickScoresAndBouncesTheBall() {
         Game game = new Game(new BrickGrid(List.of(
                 new Brick(280, 100, 40, 20, 0, 0), new Brick(0, 0, 40, 20, 0, 1))));
         game.launch();
@@ -57,7 +57,7 @@ class GameTest {
     }
 
     @Test
-    void breakingABrickSpeedsUpTheBallUntilALifeIsLost() {
+    void breakingBrickSpeedsUpTheBallUntilLifeIsLost() {
         Game game = new Game(new BrickGrid(List.of(
                 new Brick(280, 100, 40, 20, 0, 0), new Brick(0, 0, 40, 20, 0, 1))));
         game.launch();
@@ -74,7 +74,7 @@ class GameTest {
     }
 
     @Test
-    void sideHitOnABrickReversesHorizontalDirection() {
+    void sideHitOnBrickReversesHorizontalDirection() {
         Brick brick = new Brick(100, 100, 40, 20, 0, 0);
         Ball ball = new Ball(7);
         ball.placeAt(95, 110);
@@ -128,7 +128,7 @@ class GameTest {
     }
 
     @Test
-    void theBallStartsFromARandomSpotThatASeedRepeats() {
+    void theBallStartsFromRandomSpotThatSeedRepeats() {
         Game game = new Game(new Random(5));
         double first = game.getBall().getX();
         assertEquals(first, new Game(new Random(5)).getBall().getX(), DELTA);

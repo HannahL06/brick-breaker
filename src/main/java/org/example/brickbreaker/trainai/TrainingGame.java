@@ -66,7 +66,7 @@ public class TrainingGame {
         if (isOver()) {
             return;
         }
-        int bricksBefore = game.getGrid().getBricks().size();
+        final int bricksBefore = game.getGrid().getBricks().size();
         game.apply(mirrored ? flipped(action) : action);
         game.tick();
         if (game.getState() == GameState.READY) {
