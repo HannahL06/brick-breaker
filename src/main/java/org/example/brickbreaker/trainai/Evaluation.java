@@ -17,6 +17,7 @@ public class Evaluation {
     private int boardsCleared;
     private int bricksBroken;
     private int misses;
+    private int targetsBroken;
     private final List<Integer> hitsToClear = new ArrayList<>();
 
     /** Plays the network on every board, as the real game looks: none are mirrored. */
@@ -26,6 +27,7 @@ public class Evaluation {
             player.play(game);
             bricksBroken += game.getBricksBroken();
             misses += game.getMisses();
+            targetsBroken += game.getTargetsBroken();
             if (game.getGrid().isCleared()) {
                 boardsCleared++;
                 hitsToClear.add(game.getPaddleHits());
@@ -55,13 +57,19 @@ public class Evaluation {
         return (hitsToClear.get((size - 1) / 2) + hitsToClear.get(size / 2)) / 2.0;
     }
 
+    /** The share of all broken bricks that were the target at the time, as a percentage. */
+    public double getTargetShare() {
+        return bricksBroken == 0 ? 0 : 100.0 * targetsBroken / bricksBroken;
+    }
+
     public String summary() {
         String hits = hitsToClear.isEmpty()
                 ? "none cleared"
                 : String.format(Locale.ROOT, "%.1f", getTypicalHitsToClear());
         return String.format(Locale.ROOT,
                 "Test on %d boards:%n  boards cleared: %d%n  typical paddle hits to clear: %s%n"
-                        + "  average bricks broken: %.1f%n  average misses per board: %.2f",
-                BOARDS, boardsCleared, hits, getAverageBricksBroken(), getAverageMisses());
+                        + "  average bricks broken: %.1f%n  average misses per board: %.2f%n"
+                        + "  bricks broken that were the target: %.0f%%",
+                BOARDS, boardsCleared, hits, getAverageBricksBroken(), getAverageMisses(), getTargetShare());
     }
 }

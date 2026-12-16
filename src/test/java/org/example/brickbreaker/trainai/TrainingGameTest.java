@@ -39,6 +39,7 @@ class TrainingGameTest {
         assertTrue(game.getPaddleHits() > 0);
         assertEquals(game.getBricksBroken() * TrainingGame.POINTS_PER_BRICK
                 + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT
+                + game.getTargetsBroken() * TrainingGame.POINTS_FOR_TARGET
                 - game.getMisses() * TrainingGame.PENALTY_PER_MISS, game.score());
     }
 
@@ -62,6 +63,7 @@ class TrainingGameTest {
         }
         int expected = game.getBricksBroken() * TrainingGame.POINTS_PER_BRICK
                 + game.getPaddleHits() * TrainingGame.POINTS_PER_PADDLE_HIT
+                + game.getTargetsBroken() * TrainingGame.POINTS_FOR_TARGET
                 - 2 * TrainingGame.PENALTY_PER_MISS;
         assertEquals(expected, game.score());
     }
@@ -84,10 +86,10 @@ class TrainingGameTest {
     }
 
     @Test
-    void givesInputsForTheBallPaddleAndEachBrickColumn() {
+    void givesInputsForTheBallPaddleAndTargetBrick() {
         double[] inputs = new TrainingGame(new Random(1)).inputs();
         assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
-        assertEquals(22, inputs.length);
+        assertEquals(8, inputs.length);
         assertEquals(0, inputs[5], 1e-12);
     }
 
@@ -111,22 +113,16 @@ class TrainingGameTest {
     }
 
     @Test
-    void columnOffsetsShowWhichSideOfTheBallEachColumnIsOn() {
+    void targetInputsSayWhereTheTargetBrickIs() {
         TrainingGame game = new TrainingGame(new Random(1));
-        for (int frame = 0; frame < 200 && !game.isOver(); frame++) {
-            game.step(Action.RIGHT);
-            double[] inputs = game.inputs();
-            double previous = -2;
-            for (int column = 0; column < 8; column++) {
-                double offset = inputs[14 + column];
-                assertTrue(offset >= previous, "offsets rise from the leftmost column to the rightmost");
-                previous = offset;
-            }
+        for (int frame = 0; frame < 3_000 && !game.isOver(); frame++) {
+            game.step(Action.STAY);
+            var target = game.getTarget();
+            assertTrue(game.getGrid().getBricks().contains(target), "the target is a standing brick");
+            double offset = (target.getX() + target.getWidth() / 2 - game.getBall().getX()) / 300;
+            assertEquals(Math.max(-1, Math.min(1, offset)), game.inputs()[6], 1e-12);
+            assertEquals((target.getY() + target.getHeight() / 2) / Game.HEIGHT, game.inputs()[7], 1e-12);
         }
-        // Checked against the real position of a column: its center, in half fields.
-        double[] inputs = game.inputs();
-        double expected = (game.getGrid().columnCenter(Game.WIDTH, 0) - game.getBall().getX()) / 300;
-        assertEquals(Math.max(-1, Math.min(1, expected)), inputs[14], 1e-12);
     }
 
     @Test
@@ -138,18 +134,6 @@ class TrainingGameTest {
             double expected = Math.max(-1, Math.min(1, distance / game.getPaddle().getWidth()));
             assertEquals(expected, game.inputs()[5], 1e-12);
         }
-    }
-
-    @Test
-    void columnInputsShowWhereTheLowestBrickIs() {
-        TrainingGame game = new TrainingGame(new Random(1));
-        playToEnd(game, Action.STAY);
-        double[] inputs = game.inputs();
-        for (int column = 6; column < 14; column++) {
-            // 0 for an empty column, otherwise an eighth for each row down to the lowest brick left.
-            assertEquals(Math.round(inputs[column] * 8) / 8.0, inputs[column]);
-        }
-        assertTrue(game.getBricksBroken() > 0);
     }
 
     @Test
@@ -172,10 +156,8 @@ class TrainingGameTest {
             assertEquals(-a[3], b[3], 1e-12);
             assertEquals(a[4], b[4], 1e-12);
             assertEquals(-a[5], b[5], 1e-12);
-            for (int column = 0; column < 8; column++) {
-                assertEquals(a[6 + 7 - column], b[6 + column], 1e-12);
-                assertEquals(-a[14 + 7 - column], b[14 + column], 1e-12);
-            }
+            assertEquals(-a[6], b[6], 1e-12);
+            assertEquals(a[7], b[7], 1e-12);
         }
         assertEquals(normal.score(), mirrored.score());
         assertEquals(normal.isOver(), mirrored.isOver());

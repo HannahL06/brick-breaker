@@ -49,12 +49,6 @@ public class BrickGrid {
         bricks.addAll(startingBricks);
     }
 
-    /** The horizontal center of a column on a field of the given width, whether or not it has bricks. */
-    public double columnCenter(double fieldWidth, int column) {
-        Brick brick = brickAt(fieldWidth, 0, column);
-        return brick.getX() + brick.getWidth() / 2;
-    }
-
     private Brick brickAt(double fieldWidth, int row, int column) {
         double brickWidth = (fieldWidth - GAP * (COLUMNS + 2 * SIDE_COLUMNS + 1))
                 / (COLUMNS + 2 * SIDE_COLUMNS);
