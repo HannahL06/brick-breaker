@@ -29,17 +29,21 @@ built with [Neuroph](https://neuroph.sourceforge.net). The code is in `org.examp
 ```
 ./gradlew train        (Windows: .\gradlew.bat train)
 ./gradlew watch        (Windows: .\gradlew.bat watch)
+./gradlew evaluate     (Windows: .\gradlew.bat evaluate)
 ```
 
 `train` runs the evolution. `watch`, once training has finished, shows the best network of the final generation
-playing.
+playing. `evaluate` tests that network on 100 boards and reports how many it cleared, how many paddle hits that
+typically took, and the average bricks broken and misses. The boards are the same on every run, so results can be
+compared. `train` prints the same report when it finishes. To test another saved network, add
+`--args="path/to/network.nnet"`.
 
 ### The network
 
-- **Inputs (23):** the ball's position and speed, the paddle's position, how far the ball is to the left or
+- **Inputs (22):** the ball's position and speed, the paddle's position, how far the ball is to the left or
   right of the paddle, how low the lowest remaining brick is in each of the 8 columns, and where each column
   is relative to the ball. The network is never told which brick to aim for.
-- **Hidden layer:** 8 neurons.
+- **Hidden layer:** 16 neurons.
 - **Outputs (3):** left, right, stay. The strongest output is the move made on that frame.
 
 ### The fitness function
@@ -66,10 +70,10 @@ random places across 8 columns and 8 rows, so a network cannot just learn one la
 every brick is broken, or after 900 frames (15 seconds) without breaking a brick, which stops a network from
 bouncing the ball forever. The ball launches by itself at a random angle up to 30 degrees either side of straight up.
 
-To keep the score a fair measure of skill, each network plays 2 games, each one twice: as it is, and mirrored
-left to right (the network sees the game flipped, and its moves are flipped back). Favoring one side does not
-pay. A network's fitness is its average score over these 4 games. Every network in a generation plays the same
-games, and the games change each generation.
+To keep the score a fair measure of skill, each network plays 4 games, each with its own brick layout. Two of
+them are mirrored left to right (the network sees the game flipped, and its moves are flipped back), so favoring
+one side does not pay. A network's fitness is its average score over these 4 games. Every network in a
+generation plays the same games, and the games change each generation.
 
 ### The genetic algorithm
 

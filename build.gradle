@@ -56,6 +56,15 @@ tasks.register('watch', JavaExec) {
     systemProperty 'logback.configurationFile', 'train-ai-logback.xml'
 }
 
+tasks.register('evaluate', JavaExec) {
+    group = 'application'
+    description = 'Tests a saved network on 100 boards.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.brickbreaker.trainai.EvaluateApp'
+    workingDir = projectDir
+    systemProperty 'logback.configurationFile', 'train-ai-logback.xml'
+}
+
 test {
     useJUnitPlatform()
 }

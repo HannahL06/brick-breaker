@@ -7,14 +7,14 @@ import java.util.Random;
 
 /**
  * Breeds generations of networks. In each generation every network plays the same set of games, each
- * one twice: as it is and mirrored left to right, so that a network cannot do well by favoring one
- * side. It is ranked by its average score. The best are kept unchanged, and the rest of the next generation are mutated
- * children of parents that each won a small tournament.
+ * with its own brick layout. Half of them are mirrored left to right, so that a network cannot do well
+ * by favoring one side. It is ranked by its average score. The best are kept unchanged, and the rest of
+ * the next generation are mutated children of parents that each won a small tournament.
  */
 public class GeneticAlgorithm {
 
-    /** How many starting spots each network is tried on. Each is played normally and mirrored. */
-    public static final int STARTS_PER_NETWORK = 2;
+    /** How many games each network plays, each on its own brick layout. Every second one is mirrored. */
+    public static final int GAMES_PER_NETWORK = 4;
 
     private static final int ELITES = 15;
     private static final int TOURNAMENT_SIZE = 5;
@@ -36,7 +36,7 @@ public class GeneticAlgorithm {
 
     /** Plays and then breeds one generation. Returns its results, best average first. */
     public List<Result> runGeneration() {
-        long[] seeds = random.longs(STARTS_PER_NETWORK).toArray();
+        long[] seeds = random.longs(GAMES_PER_NETWORK).toArray();
         List<Result> results = population.parallelStream()
                 .map(genome -> evaluate(genome, seeds))
                 .sorted(Comparator.comparingDouble(Result::score).reversed())
@@ -51,17 +51,15 @@ public class GeneticAlgorithm {
         double score = 0;
         double bricksBroken = 0;
         double paddleHits = 0;
-        int games = 0;
-        for (long seed : seeds) {
-            for (boolean mirrored : new boolean[] {false, true}) {
-                TrainingGame game = new TrainingGame(new Random(seed), mirrored);
-                player.play(game);
-                score += game.score();
-                bricksBroken += game.getBricksBroken();
-                paddleHits += game.getPaddleHits();
-                games++;
-            }
+        for (int i = 0; i < seeds.length; i++) {
+            boolean mirrored = i % 2 == 1;
+            TrainingGame game = new TrainingGame(new Random(seeds[i]), mirrored);
+            player.play(game);
+            score += game.score();
+            bricksBroken += game.getBricksBroken();
+            paddleHits += game.getPaddleHits();
         }
+        int games = seeds.length;
         return new Result(genome, score / games, bricksBroken / games, paddleHits / games);
     }
 

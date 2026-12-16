@@ -29,9 +29,9 @@ public class TrainingGame {
     public static final int FREE_PADDLE_HITS = 15;
     /** Taken off the clearing bonus for each further hit. More than a hit earns, so extra trips cost. */
     public static final int BONUS_LOST_PER_EXTRA_HIT = 50;
-    /** Seven values about the ball and paddle, then two values per brick column. */
-    public static final int INPUT_COUNT = 7 + 2 * BrickGrid.COLUMNS;
-    private static final int FIRST_COLUMN_INPUT = 7;
+    /** Six values about the ball and paddle, then two values per brick column. */
+    public static final int INPUT_COUNT = 6 + 2 * BrickGrid.COLUMNS;
+    private static final int FIRST_COLUMN_INPUT = 6;
     private static final int FIRST_OFFSET_INPUT = FIRST_COLUMN_INPUT + BrickGrid.COLUMNS;
 
     /** Serves are aimed up to this many degrees either side of straight up. */
@@ -86,7 +86,7 @@ public class TrainingGame {
     }
 
     /**
-     * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, paddle y,
+     * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x,
      * ball velocity x, ball velocity y and how far the ball is to the right of the paddle's center
      * (negative when it is to the left) in paddle widths, never beyond -1 or 1. Then for each brick
      * column, left to right, how low its lowest remaining brick is (0 for an empty column, up to 1
@@ -98,10 +98,9 @@ public class TrainingGame {
         inputs[0] = game.getBall().getX() / Game.WIDTH;
         inputs[1] = game.getBall().getY() / Game.HEIGHT;
         inputs[2] = game.getPaddle().getCenterX() / Game.WIDTH;
-        inputs[3] = game.getPaddle().getTop() / Game.HEIGHT;
-        inputs[4] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
-        inputs[5] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
-        inputs[6] = distanceFromPaddle();
+        inputs[3] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
+        inputs[4] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
+        inputs[5] = distanceFromPaddle();
         for (Brick brick : game.getGrid().getBricks()) {
             int slot = FIRST_COLUMN_INPUT + brick.getColumn();
             inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.SCATTER_ROWS);
@@ -126,8 +125,8 @@ public class TrainingGame {
         double[] mirror = inputs.clone();
         mirror[0] = 1 - inputs[0];
         mirror[2] = 1 - inputs[2];
-        mirror[4] = -inputs[4];
-        mirror[6] = -inputs[6];
+        mirror[3] = -inputs[3];
+        mirror[5] = -inputs[5];
         for (int column = 0; column < BrickGrid.COLUMNS; column++) {
             int opposite = BrickGrid.COLUMNS - 1 - column;
             mirror[FIRST_COLUMN_INPUT + column] = inputs[FIRST_COLUMN_INPUT + opposite];

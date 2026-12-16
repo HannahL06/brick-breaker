@@ -87,8 +87,8 @@ class TrainingGameTest {
     void givesInputsForTheBallPaddleAndEachBrickColumn() {
         double[] inputs = new TrainingGame(new Random(1)).inputs();
         assertEquals(TrainingGame.INPUT_COUNT, inputs.length);
-        assertEquals(23, inputs.length);
-        assertEquals(0, inputs[6], 1e-12);
+        assertEquals(22, inputs.length);
+        assertEquals(0, inputs[5], 1e-12);
     }
 
     @Test
@@ -118,7 +118,7 @@ class TrainingGameTest {
             double[] inputs = game.inputs();
             double previous = -2;
             for (int column = 0; column < 8; column++) {
-                double offset = inputs[15 + column];
+                double offset = inputs[14 + column];
                 assertTrue(offset >= previous, "offsets rise from the leftmost column to the rightmost");
                 previous = offset;
             }
@@ -126,7 +126,7 @@ class TrainingGameTest {
         // Checked against the real position of a column: its center, in half fields.
         double[] inputs = game.inputs();
         double expected = (game.getGrid().columnCenter(Game.WIDTH, 0) - game.getBall().getX()) / 300;
-        assertEquals(Math.max(-1, Math.min(1, expected)), inputs[15], 1e-12);
+        assertEquals(Math.max(-1, Math.min(1, expected)), inputs[14], 1e-12);
     }
 
     @Test
@@ -136,7 +136,7 @@ class TrainingGameTest {
             game.step(Action.LEFT);
             double distance = game.getBall().getX() - game.getPaddle().getCenterX();
             double expected = Math.max(-1, Math.min(1, distance / game.getPaddle().getWidth()));
-            assertEquals(expected, game.inputs()[6], 1e-12);
+            assertEquals(expected, game.inputs()[5], 1e-12);
         }
     }
 
@@ -145,7 +145,7 @@ class TrainingGameTest {
         TrainingGame game = new TrainingGame(new Random(1));
         playToEnd(game, Action.STAY);
         double[] inputs = game.inputs();
-        for (int column = 7; column < 15; column++) {
+        for (int column = 6; column < 14; column++) {
             // 0 for an empty column, otherwise an eighth for each row down to the lowest brick left.
             assertEquals(Math.round(inputs[column] * 8) / 8.0, inputs[column]);
         }
@@ -169,13 +169,12 @@ class TrainingGameTest {
             assertEquals(1 - a[0], b[0], 1e-12);
             assertEquals(a[1], b[1], 1e-12);
             assertEquals(1 - a[2], b[2], 1e-12);
-            assertEquals(a[3], b[3], 1e-12);
-            assertEquals(-a[4], b[4], 1e-12);
-            assertEquals(a[5], b[5], 1e-12);
-            assertEquals(-a[6], b[6], 1e-12);
+            assertEquals(-a[3], b[3], 1e-12);
+            assertEquals(a[4], b[4], 1e-12);
+            assertEquals(-a[5], b[5], 1e-12);
             for (int column = 0; column < 8; column++) {
-                assertEquals(a[7 + 7 - column], b[7 + column], 1e-12);
-                assertEquals(-a[15 + 7 - column], b[15 + column], 1e-12);
+                assertEquals(a[6 + 7 - column], b[6 + column], 1e-12);
+                assertEquals(-a[14 + 7 - column], b[14 + column], 1e-12);
             }
         }
         assertEquals(normal.score(), mirrored.score());
