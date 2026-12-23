@@ -69,6 +69,14 @@ class TrainingGameTest {
     }
 
     @Test
+    void canBeSetToEndOnTheFirstMiss() {
+        TrainingGame game = new TrainingGame(new Random(1), false, 1);
+        playToEnd(game, Action.LEFT);
+        assertTrue(game.isOver());
+        assertEquals(1, game.getMisses());
+    }
+
+    @Test
     void keepsPlayingAfterThirdMiss() {
         TrainingGame game = new TrainingGame(new Random(1));
         while (game.getMisses() < 3) {

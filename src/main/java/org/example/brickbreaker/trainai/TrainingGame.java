@@ -63,8 +63,13 @@ public class TrainingGame {
      * side: the real game is identical, but left and right are swapped for the network.
      */
     public TrainingGame(Random random, boolean mirrored) {
+        this(random, mirrored, MAXIMUM_MISSES);
+    }
+
+    /** Like the other constructors, but the game is over on the given number of misses. */
+    public TrainingGame(Random random, boolean mirrored, int missLimit) {
         this.mirrored = mirrored;
-        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT, true);
+        game = new Game(random, missLimit, MAXIMUM_SERVE_TILT, true);
         startingBricks = game.getGrid().getBricks().size();
         pickTarget();
     }

@@ -33,8 +33,8 @@ built with [Neuroph](https://neuroph.sourceforge.net). The code is in `org.examp
 ```
 
 `train` runs the evolution. `watch`, once training has finished, shows the best network of the final generation
-playing. `evaluate` tests that network on 100 boards and reports how many it cleared, how many paddle hits that
-typically took, the average bricks broken and misses, and how many of the bricks broken were the target. The boards are the same on every run, so results can be
+playing, with a white outline around the current target brick. `evaluate` tests that network on 100 boards and reports how many it cleared, how many paddle hits that
+typically took, the average bricks broken and misses, and how many of the bricks broken were the target. A test board ends on the 5th miss, not the 2nd. The boards are the same on every run, so results can be
 compared. `train` prints the same report when it finishes. To test another saved network, add
 `--args="path/to/network.nnet"`.
 
@@ -74,13 +74,13 @@ score = 100 x bricks broken
 - **Misses (-70)** punish letting the ball past the paddle.
 
 Games in training differ from the one you play. The 32 bricks are not a solid block: each game puts them in
-random places across 8 columns and 8 rows, so a network cannot just learn one layout. There are no lives: a game ends on the 5th miss, when
+random places across 8 columns and 8 rows, so a network cannot just learn one layout. There are no lives: a game ends on the 2nd miss, when
 every brick is broken, or after 900 frames (15 seconds) without breaking a brick, which stops a network from
 bouncing the ball forever. The ball launches by itself at a random angle up to 30 degrees either side of straight up.
 
-To keep the score a fair measure of skill, each network plays 4 games, each with its own brick layout. Two of
+To keep the score a fair measure of skill, each network plays 8 games, each with its own brick layout. Four of
 them are mirrored left to right (the network sees the game flipped, and its moves are flipped back), so favoring
-one side does not pay. A network's fitness is its average score over these 4 games. Every network in a
+one side does not pay. A network's fitness is its average score over these 8 games. Every network in a
 generation plays the same games, and the games change each generation.
 
 ### The genetic algorithm
