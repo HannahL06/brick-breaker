@@ -14,9 +14,7 @@ import java.util.Random;
 public class GeneticAlgorithm {
 
     /** How many games each network plays, each on its own brick layout. Every second one is mirrored. */
-    public static final int GAMES_PER_NETWORK = 8;
-    /** A game played for breeding ends the second time the ball is dropped. */
-    private static final int MISS_LIMIT = 2;
+    public static final int GAMES_PER_NETWORK = 4;
 
     private static final int ELITES = 15;
     private static final int TOURNAMENT_SIZE = 5;
@@ -55,7 +53,7 @@ public class GeneticAlgorithm {
         double paddleHits = 0;
         for (int i = 0; i < seeds.length; i++) {
             boolean mirrored = i % 2 == 1;
-            TrainingGame game = new TrainingGame(new Random(seeds[i]), mirrored, MISS_LIMIT);
+            TrainingGame game = new TrainingGame(new Random(seeds[i]), mirrored);
             player.play(game);
             score += game.score();
             bricksBroken += game.getBricksBroken();
