@@ -6,10 +6,10 @@ import org.neuroph.core.NeuralNetwork;
 import org.neuroph.nnet.MultiLayerPerceptron;
 import org.neuroph.util.TransferFunctionType;
 
-/** A Neuroph network that plays: six inputs, one hidden layer, and an output per move. */
+/** A Neuroph network that plays: one hidden layer, and an output per move. */
 public class NeuralPlayer {
 
-    private static final int HIDDEN_NEURONS = 8;
+    private static final int HIDDEN_NEURONS = 16;
     /** The move each output stands for, in output order. */
     private static final Action[] MOVES = {Action.LEFT, Action.RIGHT, Action.STAY};
 

@@ -39,6 +39,8 @@ These override the Google reference above.
 - A score is shown.
 - The bricks leave room beside the side walls (the first and last of the original 10 columns are removed).
 - The grid is always a plain rectangle at the start; no bricks are removed after a lost life.
+  AI training is the exception: its bricks are in random places in every game.
+- AI training uses a target brick: the code picks the easiest direct shot, and the network learns to aim at it.
 - The ball moves faster the more bricks are broken over a length of time, up to a cap.
 - The ball launches straight up automatically when a game starts. After a lost life, Space launches it.
 - The ball starts from a random spot each time.

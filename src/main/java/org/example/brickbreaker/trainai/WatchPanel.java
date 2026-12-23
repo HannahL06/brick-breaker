@@ -1,5 +1,6 @@
 package org.example.brickbreaker.trainai;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -65,6 +66,12 @@ public class WatchPanel extends JPanel {
             canvas.fill(new Rectangle2D.Double(brick.getX(), brick.getY(), brick.getWidth(), brick.getHeight()));
         }
         canvas.setColor(Color.WHITE);
+        Brick target = game.getTarget();
+        if (target != null) {
+            canvas.setStroke(new BasicStroke(3));
+            canvas.draw(new Rectangle2D.Double(
+                    target.getX(), target.getY(), target.getWidth(), target.getHeight()));
+        }
         Paddle paddle = game.getPaddle();
         canvas.fill(new Rectangle2D.Double(paddle.getLeft(), paddle.getTop(), paddle.getWidth(), paddle.getHeight()));
         Ball ball = game.getBall();

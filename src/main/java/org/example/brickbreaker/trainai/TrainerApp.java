@@ -55,6 +55,7 @@ public class TrainerApp {
         }
         System.out.println("Best average score " + Math.round(bestScore) + ". Network saved to "
                 + networkFile.toAbsolutePath());
+        System.out.println(new Evaluation(new NeuralPlayer(FINAL_NETWORK)).summary());
         System.out.println("To watch the final generation's best network play: gradlew watch");
     }
 

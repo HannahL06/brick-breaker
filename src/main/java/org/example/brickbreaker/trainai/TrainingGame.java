@@ -11,23 +11,31 @@ import org.example.brickbreaker.model.GameState;
 import org.example.brickbreaker.model.Paddle;
 
 /**
- * A {@link Game} set up for training. There are no lives to speak of: the game is over after the
- * ball has got past the paddle a set number of times. The ball is launched automatically, a stalled
- * game is ended, and the score counts broken bricks and paddle hits, less a penalty for misses.
+ * A {@link Game} set up for training. The bricks are in random places in every game. There are no
+ * lives to speak of: the game is over after the ball has got past the paddle a set number of times.
+ * The ball is launched automatically, a stalled game is ended, and the score counts broken bricks and
+ * paddle hits, less a penalty for misses.
+ * A {@link TargetPicker} names the brick to aim for, and breaking that one is worth extra.
  */
 public class TrainingGame {
 
     public static final int MAXIMUM_MISSES = 5;
     public static final int POINTS_PER_BRICK = 100;
     public static final int POINTS_PER_PADDLE_HIT = 30;
+    /** Added for breaking the target brick, on top of the points for any brick. */
+    public static final int POINTS_FOR_TARGET = 100;
     /** Taken off for each time the ball gets past the paddle. */
     public static final int PENALTY_PER_MISS = 70;
-    /** For breaking every brick, so that finishing beats bouncing the ball for more hits. */
-    public static final int POINTS_FOR_CLEARING = 500;
-    /** Seven values about the ball and paddle, then two values per brick column. */
-    public static final int INPUT_COUNT = 7 + 2 * BrickGrid.COLUMNS;
-    private static final int FIRST_COLUMN_INPUT = 7;
-    private static final int FIRST_OFFSET_INPUT = FIRST_COLUMN_INPUT + BrickGrid.COLUMNS;
+    /** For breaking every brick, before anything is taken off for extra paddle hits. */
+    public static final int POINTS_FOR_CLEARING = 2000;
+    /** This many paddle hits take nothing off the clearing bonus. */
+    public static final int FREE_PADDLE_HITS = 15;
+    /** Taken off the clearing bonus for each further hit. More than a hit earns, so extra trips cost. */
+    public static final int BONUS_LOST_PER_EXTRA_HIT = 50;
+    /** Six values about the ball and paddle, then two about the target brick. */
+    public static final int INPUT_COUNT = 8;
+    private static final int TARGET_X_INPUT = 6;
+    private static final int TARGET_Y_INPUT = 7;
 
     /** Serves are aimed up to this many degrees either side of straight up. */
     private static final double MAXIMUM_SERVE_TILT = 30;
@@ -36,8 +44,10 @@ public class TrainingGame {
 
     private final Game game;
     private final int startingBricks;
-    /** The horizontal center of each brick column, which never changes. */
-    private final double[] columnCenters = new double[BrickGrid.COLUMNS];
+    private final TargetPicker targetPicker = new TargetPicker();
+    /** The brick to aim for, or null once there are none. */
+    private Brick target;
+    private int targetsBroken;
     /** Whether the network is shown the game flipped left to right, and its moves flipped back. */
     private final boolean mirrored;
     private int framesWithoutBrick;
@@ -54,11 +64,9 @@ public class TrainingGame {
      */
     public TrainingGame(Random random, boolean mirrored) {
         this.mirrored = mirrored;
-        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT);
+        game = new Game(random, MAXIMUM_MISSES, MAXIMUM_SERVE_TILT, true);
         startingBricks = game.getGrid().getBricks().size();
-        for (Brick brick : game.getGrid().getBricks()) {
-            columnCenters[brick.getColumn()] = brick.getX() + brick.getWidth() / 2;
-        }
+        pickTarget();
     }
 
     /** Moves the paddle as asked and advances one frame. A finished game stays as it is. */
@@ -67,10 +75,20 @@ public class TrainingGame {
             return;
         }
         final int bricksBefore = game.getGrid().getBricks().size();
+        final boolean wasRising = game.getBall().getVelocityY() <= 0;
         game.apply(mirrored ? flipped(action) : action);
         game.tick();
-        if (game.getState() == GameState.READY) {
+        boolean served = game.getState() == GameState.READY;
+        if (served) {
             game.launch();
+        }
+        boolean targetGone = target != null && !game.getGrid().getBricks().contains(target);
+        if (targetGone) {
+            targetsBroken++;
+        }
+        boolean turnedDown = wasRising && game.getBall().getVelocityY() > 0;
+        if (served || targetGone || turnedDown) {
+            pickTarget();
         }
         boolean brokeBrick = game.getGrid().getBricks().size() < bricksBefore;
         framesWithoutBrick = brokeBrick ? 0 : framesWithoutBrick + 1;
@@ -81,29 +99,24 @@ public class TrainingGame {
     }
 
     /**
-     * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, paddle y,
-     * ball velocity x, ball velocity y and how far the ball is to the right of the paddle's center
-     * (negative when it is to the left) in paddle widths, never beyond -1 or 1. Then for each brick
-     * column, left to right, how low its lowest remaining brick is (0 for an empty column, up to 1
-     * for a brick in the bottom row), and then for each column how far its center is to the right of
-     * the ball (negative when it is to the left), in half fields, never beyond -1 or 1.
+     * The network inputs, scaled to about -1 to 1: ball x, ball y, paddle x, ball velocity x, ball
+     * velocity y and how far the ball is to the right of the paddle's center (negative when it is to
+     * the left) in paddle widths, never beyond -1 or 1. Then the target brick: how far its center is
+     * to the right of the ball, in half fields, never beyond -1 or 1, and how far down the field it
+     * is. Both are 0 when there is no brick left.
      */
     public double[] inputs() {
         double[] inputs = new double[INPUT_COUNT];
         inputs[0] = game.getBall().getX() / Game.WIDTH;
         inputs[1] = game.getBall().getY() / Game.HEIGHT;
         inputs[2] = game.getPaddle().getCenterX() / Game.WIDTH;
-        inputs[3] = game.getPaddle().getTop() / Game.HEIGHT;
-        inputs[4] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
-        inputs[5] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
-        inputs[6] = distanceFromPaddle();
-        for (Brick brick : game.getGrid().getBricks()) {
-            int slot = FIRST_COLUMN_INPUT + brick.getColumn();
-            inputs[slot] = Math.max(inputs[slot], (brick.getRow() + 1) / (double) BrickGrid.ROWS);
-        }
-        for (int column = 0; column < BrickGrid.COLUMNS; column++) {
-            double offset = (columnCenters[column] - game.getBall().getX()) / (Game.WIDTH / 2);
-            inputs[FIRST_OFFSET_INPUT + column] = Math.max(-1, Math.min(1, offset));
+        inputs[3] = game.getBall().getVelocityX() / BallSpeed.MAXIMUM;
+        inputs[4] = game.getBall().getVelocityY() / BallSpeed.MAXIMUM;
+        inputs[5] = distanceFromPaddle();
+        if (target != null) {
+            double offset = (target.getX() + target.getWidth() / 2 - game.getBall().getX()) / (Game.WIDTH / 2);
+            inputs[TARGET_X_INPUT] = Math.max(-1, Math.min(1, offset));
+            inputs[TARGET_Y_INPUT] = (target.getY() + target.getHeight() / 2) / Game.HEIGHT;
         }
         return mirrored ? flipped(inputs) : inputs;
     }
@@ -121,13 +134,9 @@ public class TrainingGame {
         double[] mirror = inputs.clone();
         mirror[0] = 1 - inputs[0];
         mirror[2] = 1 - inputs[2];
-        mirror[4] = -inputs[4];
-        mirror[6] = -inputs[6];
-        for (int column = 0; column < BrickGrid.COLUMNS; column++) {
-            int opposite = BrickGrid.COLUMNS - 1 - column;
-            mirror[FIRST_COLUMN_INPUT + column] = inputs[FIRST_COLUMN_INPUT + opposite];
-            mirror[FIRST_OFFSET_INPUT + column] = -inputs[FIRST_OFFSET_INPUT + opposite];
-        }
+        mirror[3] = -inputs[3];
+        mirror[5] = -inputs[5];
+        mirror[TARGET_X_INPUT] = -inputs[TARGET_X_INPUT];
         return mirror;
     }
 
@@ -141,9 +150,29 @@ public class TrainingGame {
     }
 
     public int score() {
-        int clearingBonus = game.getGrid().isCleared() ? POINTS_FOR_CLEARING : 0;
+        int clearingBonus = game.getGrid().isCleared() ? clearingBonus(getPaddleHits()) : 0;
         return getBricksBroken() * POINTS_PER_BRICK + getPaddleHits() * POINTS_PER_PADDLE_HIT
-                + clearingBonus - getMisses() * PENALTY_PER_MISS;
+                + targetsBroken * POINTS_FOR_TARGET + clearingBonus - getMisses() * PENALTY_PER_MISS;
+    }
+
+    /** What clearing the bricks is worth after this many paddle hits. Never below zero. */
+    int clearingBonus(int paddleHits) {
+        int extraHits = Math.max(0, paddleHits - FREE_PADDLE_HITS);
+        return Math.max(0, POINTS_FOR_CLEARING - extraHits * BONUS_LOST_PER_EXTRA_HIT);
+    }
+
+    private void pickTarget() {
+        target = targetPicker.pick(game.getBall(), game.getPaddle(), game.getGrid().getBricks());
+    }
+
+    /** The brick being aimed for, or null if there is none left. */
+    public Brick getTarget() {
+        return target;
+    }
+
+    /** How many of the broken bricks were the target at the time. */
+    public int getTargetsBroken() {
+        return targetsBroken;
     }
 
     public int getMisses() {
